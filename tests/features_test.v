@@ -23,3 +23,24 @@ fn test_view() {
 	v := laravel.new_view()
 	assert v.render('hello.html', {'name': 'V'}) == 'Hello V'
 }
+
+fn test_password() {
+	a := laravel.new_auth()
+	hash := a.hash_password('secret') or { panic(err) }
+	assert a.check_password('secret', hash)
+	assert !a.check_password('wrong', hash)
+}
+
+fn test_session() {
+	mut s := laravel.new_session()
+	s.put('user', 'alice')
+	assert s.get('user') or { '' } == 'alice'
+	s.forget('user')
+	assert (s.get('user') or { 'none' }) == 'none'
+}
+
+fn test_openapi() {
+	routes := [laravel.Route{method: 'GET', path: '/tasks'}]
+	out := laravel.openapi_json('Laravel V', routes)
+	assert out.contains('/tasks')
+}

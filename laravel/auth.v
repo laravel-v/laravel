@@ -2,6 +2,7 @@ module laravel
 
 import encoding.base64
 import crypto.sha256
+import crypto.bcrypt
 
 // Auth provides authentication helpers.
 pub struct Auth {}
@@ -38,6 +39,15 @@ pub fn (a Auth) verify_token(token string) ?string {
 		return none
 	}
 	return user
+}
+
+pub fn (a Auth) hash_password(password string) !string {
+	return bcrypt.generate_from_password(password.bytes(), 10)
+}
+
+pub fn (a Auth) check_password(password string, hash string) bool {
+	bcrypt.compare_hash_and_password(password.bytes(), hash.bytes()) or { return false }
+	return true
 }
 
 // Gate stores simple authorization callbacks.

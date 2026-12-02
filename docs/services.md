@@ -39,3 +39,27 @@ mut queue := laravel.new_queue()
 queue.push(job)
 queue.work(mut app)
 ```
+
+## Sessions
+
+```text
+mut session := laravel.new_session()
+session.put('user', 'alice')
+value := session.get('user') or { '' }
+```
+
+## Passwords
+
+```text
+auth := laravel.new_auth()
+hash := auth.hash_password('secret') or { panic(err) }
+ok := auth.check_password('secret', hash)
+```
+
+## Workflows
+
+```text
+mut workflow := laravel.new_workflow('demo')
+workflow.set('status', 'done')
+workflow.load()
+```
