@@ -6,26 +6,27 @@
 - Runtime router on `veb`
 - Route groups and middleware
 - SQLite ORM helpers
-- Validation, cache, events, queues, auth
-- JWT-like auth tokens, gates, views, workflows
+- Validation, cache, events, and queues
+- Auth tokens, password hashing, sessions, and gates
+- Views, workflows, migrations, and OpenAPI helpers
 - CLI commands for migrate, seed, make, and queue work
 - Example task application
 - Tests and documentation
 
-## Next
+## In progress
 
 - Template and Inertia integration
 - Vite asset pipeline
-- Durable workflows
-- Redis and SQS queue drivers
-- JWT and session authentication
-- Migration and seeder CLI
+- Durable workflow persistence improvements
 - Policy and gate helpers
 - Broader HTTP test utilities
 
-## Long term
+## Planned
 
+- Redis and SQS queue drivers
+- JWT refresh and session authentication
+- Migration and seeder files with rollback
 - Multi-database support
 - WebSocket support
-- OpenAPI generation
+- OpenAPI generation improvements
 - Production deployment guides

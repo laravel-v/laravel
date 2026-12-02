@@ -25,11 +25,21 @@ v test tests/
 laravel-v/
   app/            Controllers, models, providers
   bootstrap/      Application bootstrap
+  docs/           Goals, progress, roadmap, and guides
   laravel/        Framework core
   routes/         Route definitions
   tests/          V tests
   main.v          Entry point
 ```
+
+## Documentation
+
+- `docs/goals.md`
+- `docs/progress.md`
+- `docs/roadmap.md`
+- `docs/services.md`
+- `docs/testing.md`
+- `docs/architecture.md`
 
 ## Example Route
 
