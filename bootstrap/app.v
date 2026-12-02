@@ -1,6 +1,7 @@
 module bootstrap
 
 import laravel
+import app.models
 import app.providers
 import routes
 
@@ -10,4 +11,18 @@ pub fn boot() &laravel.Application {
 	app.boot()
 	routes.web(app)
 	return app
+}
+
+pub fn migrate() {
+	app := boot()
+	mut orm := app.make[laravel.ORM]()
+	orm.create_table[models.Task]() or { panic(err) }
+	println('migrated')
+}
+
+pub fn seed() {
+	app := boot()
+	mut orm := app.make[laravel.ORM]()
+	orm.save[models.Task](models.Task{title: 'Sample task'}) or { panic(err) }
+	println('seeded')
 }

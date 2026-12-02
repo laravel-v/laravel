@@ -7,6 +7,8 @@
 - Route groups and middleware
 - SQLite ORM helpers
 - Validation, cache, events, queues, auth
+- JWT-like auth tokens, gates, views, workflows
+- CLI commands for migrate, seed, make, and queue work
 - Example task application
 - Tests and documentation
 
