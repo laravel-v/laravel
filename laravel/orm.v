@@ -1,5 +1,4 @@
-module v
-
+module laravel
 import db.sqlite
 
 // ORM wraps a SQLite connection.

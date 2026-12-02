@@ -1,10 +1,10 @@
 module main
 
-import laravel.v
+import laravel
 import app.models
 
 fn test_orm() {
-	mut orm := v.new_orm(':memory:') or { panic(err) }
+	mut orm := laravel.new_orm(':memory:') or { panic(err) }
 	orm.create_table[models.Task]() or { panic(err) }
 	orm.save[models.Task](models.Task{ title: 'task1' }) or { panic(err) }
 	tasks := orm.all[models.Task]()

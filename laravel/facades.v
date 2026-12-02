@@ -1,5 +1,4 @@
-module v
-
+module laravel
 // Facades resolve services from an application without globals.
 pub fn app_router(app &Application) Router {
 	return app.make[Router]()

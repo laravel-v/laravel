@@ -1,9 +1,9 @@
 module main
 
-import laravel.v
+import laravel
 
 fn test_cache() {
-	mut c := v.new_cache()
+	mut c := laravel.new_cache()
 	c.put('key', 'value', 60)
 	assert c.get[string]('key') or { '' } == 'value'
 	c.forget('key')
@@ -11,7 +11,7 @@ fn test_cache() {
 }
 
 fn test_validation() {
-	vv := v.new_validator()
+	vv := laravel.new_validator()
 	data := vv.validate({
 		'title': 'hello'
 	}, {
@@ -28,18 +28,18 @@ fn test_validation() {
 }
 
 fn test_events() {
-	mut app := v.new_application()
-	mut events := v.new_events()
+	mut app := laravel.new_application()
+	mut events := laravel.new_events()
 	mut called := false
-	events.listen[string](fn (app &v.Application, event string) {
+	events.listen[string](fn (app &laravel.Application, event string) {
 		assert event == 'shipped'
 	})
 	events.dispatch[string](app, 'shipped')
 }
 
 fn test_queue() {
-	mut app := v.new_application()
-	mut q := v.new_queue()
+	mut app := laravel.new_application()
+	mut q := laravel.new_queue()
 	struct JobImpl {}
 	// Use a simple closure-like job via V interface is not trivial; instead test push count.
 	assert q.jobs.len == 0

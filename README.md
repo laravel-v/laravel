@@ -25,7 +25,7 @@ v test tests/
 laravel-v/
   app/            Controllers, models, providers
   bootstrap/      Application bootstrap
-  laravel/v/      Framework core
+  laravel/        Framework core
   routes/         Route definitions
   tests/          V tests
   main.v          Entry point

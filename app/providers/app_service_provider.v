@@ -1,31 +1,31 @@
 module providers
 
 import veb
-import laravel.v
+import laravel
 import app.models
 
 pub struct AppServiceProvider {}
 
-pub fn (p AppServiceProvider) register(mut app v.Application) {
-	mut orm := v.new_orm(':memory:') or { panic(err) }
+pub fn (p AppServiceProvider) register(mut app laravel.Application) {
+	mut orm := laravel.new_orm(':memory:') or { panic(err) }
 	orm.create_table[models.Task]() or { panic(err) }
 
-	app.bind[v.ORM](orm)
-	mut veb_app := v.new_app(app)
-	app.bind[v.Cache](v.new_cache())
-	app.bind[v.Validator](v.new_validator())
-	app.bind[v.Events](v.new_events())
-	app.bind[v.Queue](v.new_queue())
-	app.bind[v.Auth](v.new_auth())
+	app.bind[laravel.ORM](orm)
+	mut veb_app := laravel.new_app(app)
+	app.bind[laravel.Cache](laravel.new_cache())
+	app.bind[laravel.Validator](laravel.new_validator())
+	app.bind[laravel.Events](laravel.new_events())
+	app.bind[laravel.Queue](laravel.new_queue())
+	app.bind[laravel.Auth](laravel.new_auth())
 	_ = veb_app
 }
 
-pub fn (p AppServiceProvider) boot(mut app v.Application) {
+pub fn (p AppServiceProvider) boot(mut app laravel.Application) {
 	mut router := app.mut_router()
 	router.register_middleware('auth', auth_middleware)
 }
 
-fn auth_middleware(mut ctx v.Context) (bool, veb.Result) {
+fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {
 	token := ctx.get_custom_header('Authorization') or { '' }
 	if token == '' {
 		return false, ctx.text('Unauthorized')

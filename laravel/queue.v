@@ -1,5 +1,4 @@
-module v
-
+module laravel
 // Job is implemented by queued work.
 pub interface Job {
 	handle(mut app Application)

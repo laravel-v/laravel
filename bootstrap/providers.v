@@ -1,3 +1,3 @@
 module bootstrap
 
-// Provider registration is handled in app.v.
+// Provider registration is handled in app.laravel.

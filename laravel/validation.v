@@ -1,5 +1,4 @@
-module v
-
+module laravel
 // Validator performs simple rule-based validation.
 pub struct Validator {}
 

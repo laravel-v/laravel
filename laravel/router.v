@@ -1,5 +1,4 @@
-module v
-
+module laravel
 import veb
 
 // MiddlewareFn runs before a route handler. Return false to stop dispatch.

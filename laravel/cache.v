@@ -1,5 +1,4 @@
-module v
-
+module laravel
 // Cache is an in-memory cache with string values.
 pub struct Cache {
 mut:

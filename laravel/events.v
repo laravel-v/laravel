@@ -1,5 +1,4 @@
-module v
-
+module laravel
 // EventFn is a typed event handler.
 pub type EventFn[T] = fn (&Application, T)
 

@@ -1,5 +1,4 @@
-module v
-
+module laravel
 // Auth provides minimal authentication helpers.
 pub struct Auth {}
 

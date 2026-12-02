@@ -1,18 +1,18 @@
 module controllers
 
 import veb
-import laravel.v
+import laravel
 import app.models
 
 pub struct TaskController {}
 
-pub fn (c TaskController) index(mut ctx v.Context) veb.Result {
-	tasks := ctx.app.make[v.ORM]().all[models.Task]()
+pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
+	tasks := ctx.app.make[laravel.ORM]().all[models.Task]()
 	return ctx.json(tasks)
 }
 
-pub fn (c TaskController) store(mut ctx v.Context) veb.Result {
-	validator := ctx.app.make[v.Validator]()
+pub fn (c TaskController) store(mut ctx laravel.Context) veb.Result {
+	validator := ctx.app.make[laravel.Validator]()
 	data := validator.validate({
 		'title': ctx.req.data
 	}, {
@@ -23,7 +23,7 @@ pub fn (c TaskController) store(mut ctx v.Context) veb.Result {
 	task := models.Task{
 		title: data['title'] or { '' }
 	}
-	mut orm := ctx.app.make[v.ORM]()
+	mut orm := ctx.app.make[laravel.ORM]()
 	orm.save[models.Task](task) or {
 		return ctx.server_error(err.msg())
 	}

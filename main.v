@@ -1,11 +1,11 @@
 module main
 
 import veb
-import laravel.v
+import laravel
 import bootstrap
 
 fn main() {
 	app := bootstrap.boot()
-	mut veb_app := v.new_app(app)
-	veb.run_at[v.App, v.Context](mut veb_app, port: 8080) or { panic(err) }
+	mut veb_app := laravel.new_app(app)
+	veb.run_at[laravel.App, laravel.Context](mut veb_app, port: 8080) or { panic(err) }
 }

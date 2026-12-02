@@ -13,7 +13,7 @@
 1. `main.v` calls `bootstrap.boot()`.
 2. `bootstrap.boot()` creates an `Application`, registers
    `AppServiceProvider`, boots providers, and registers routes.
-3. `v.new_app(app)` wraps the application in a `veb` app.
+3. `laravel.new_app(app)` wraps the application in a `veb` app.
 4. The catch-all route dispatches every request to `Router.dispatch`.
 5. `Router.dispatch` runs middleware and the matching handler.
 
@@ -22,8 +22,8 @@
 Services are stored by type name. Use:
 
 ```text
-app.bind[v.Cache](v.new_cache())
-cache := app.make[v.Cache]()
+app.bind[laravel.Cache](laravel.new_cache())
+cache := app.make[laravel.Cache]()
 ```
 
 ## Routing
@@ -39,7 +39,7 @@ r.post('/tasks', controllers.TaskController{}.store)
 Route groups support prefixes and middleware:
 
 ```text
-r.group('/admin', fn (mut g v.RouterGroup) {
+r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
     g.get('/tasks', controllers.TaskController{}.index)
 })
