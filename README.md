@@ -49,6 +49,18 @@ r.get('/tasks', controllers.TaskController{}.index)
 r.post('/tasks', controllers.TaskController{}.store)
 ```
 
+## Performance
+
+Benchmark vs Laravel Rust (Windows 11, V 0.5.2, Rust release, localhost,
+`GET /` returning `Home`, 20000 requests, concurrency 200):
+
+| Framework | Requests/sec | Duration | RAM (MB) |
+|-----------|-------------:|---------:|---------:|
+| Laravel V (-prod -d new_veb) | 10578.55 | 1.89 s | 20.34 |
+| Laravel Rust (release) | 10601.24 | 1.89 s | 14.02 |
+
+Re-run `benchmarks/bench.v` on each commit to keep these numbers current.
+
 ## Notes
 
 This implementation uses an in-memory SQLite database for the example app.
