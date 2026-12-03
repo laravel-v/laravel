@@ -89,6 +89,31 @@ r.get('/a', a_handler) // has 'log'</code></pre>
 <pre data-lang="v"><code>for route in app.mut_router().routes() {
     println('${route.method} ${route.path}')
 }</code></pre>
+<h2>Resource Routes</h2>
+<p><code>resource()</code> registers the conventional CRUD routes for a path, mirroring</p>
+<p>Laravel's <code>Route::resource</code>. Handlers are passed explicitly — typically bound</p>
+<p>controller methods:</p>
+<pre data-lang="v"><code>c := controllers.TaskController{}
+r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)</code></pre>
+<table><thead><tr><th></th><th>3277101116104111100323232323232</th><th>32809711610432323232323232</th><th>32729711010010810111432</th></tr></thead><tbody>
+<tr><td></td><td>32454545454545454545454532</td><td>324545454545454545454532</td><td>324545454545454532</td></tr>
+<tr><td></td><td>32716984323232323232323232</td><td>3247116971151071153232323232</td><td>32105110100101120323232</td></tr>
+<tr><td></td><td>32807983843232323232323232</td><td>3247116971151071153232323232</td><td>32115116111114101323232</td></tr>
+<tr><td></td><td>32716984323232323232323232</td><td>324711697115107115475810510032</td><td>3211510411111932323232</td></tr>
+<tr><td></td><td>32808584324732806584677232</td><td>324711697115107115475810510032</td><td>32117112100971161013232</td></tr>
+<tr><td></td><td>32686976698469323232323232</td><td>324711697115107115475810510032</td><td>3210010111511611411112132</td></tr>
+</tbody></table>
+<p>Web, API, and channel routes live in separate files mirroring Laravel Go:</p>
+<p><code>routes/web.v</code> (browser), <code>routes/api.v</code> (stateless <code>/api/*</code>),</p>
+<p><code>routes/channels.v</code> (broadcasting auth). <code>bootstrap.options()</code> wires all</p>
+<p>three plus the <code>/up</code> health route.</p>
+<h2>Fallback Routes</h2>
+<p><code>fallback()</code> handles requests that match no route. Without it, unmatched</p>
+<p>requests get a 404:</p>
+<pre data-lang="v"><code>r.fallback(fn (mut ctx laravel.Context) veb.Result {
+    return ctx.not_found()
+})</code></pre>
+<h2>OpenAPI Generation</h2>
 <p><code>routes()</code> feeds directly into OpenAPI generation — see <a href="openapi.html">OpenAPI</a>.</p>
 <pre data-lang="v"><code>json := laravel.openapi_json('Tasks API', app.mut_router().routes())</code></pre>
 <p>Next: <a href="middleware.html">Middleware</a> · <a href="controllers.html">Controllers</a> · <a href="requests-responses.html">Requests &amp; Responses</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

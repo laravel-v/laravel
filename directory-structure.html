@@ -44,51 +44,66 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 #docsearch{margin-left:16px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:200px}
 @media(max-width:860px){#docsearch{display:none}}
 </style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks"><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="installation.html">Installation</a><a href="directory-structure.html" class="active">Directory Structure</a><a href="deployment.html">Deployment</a><a href="migration-guide.html">PHP → V Migration</a><h4>Architecture</h4><a href="architecture.html">Architecture</a><a href="packages.html">Packages</a><h4>Basics</h4><a href="routing.html">Routing</a><a href="middleware.html">Middleware</a><a href="controllers.html">Controllers</a><a href="requests-responses.html">Requests & Responses</a><a href="views.html">Views</a><a href="validation.html">Validation</a><h4>Digging Deeper</h4><a href="cache.html">Cache</a><a href="events.html">Events</a><a href="queues.html">Queues</a><a href="sessions.html">Sessions</a><a href="workflows.html">Workflows</a><a href="scheduling.html">Scheduling</a><a href="mail.html">Mail</a><a href="filesystem.html">Filesystem</a><a href="notifications.html">Notifications</a><a href="frontend.html">Frontend</a><a href="openapi.html">OpenAPI</a><h4>Security</h4><a href="authentication.html">Authentication</a><a href="authorization.html">Authorization</a><h4>Database</h4><a href="database.html">Database</a><a href="migrations.html">Migrations</a><h4>Tutorials</h4><a href="tutorial-blog.html">Blog in 30 Min</a><a href="tutorial-api-auth.html">API + Auth</a><a href="tutorial-queues.html">Jobs & Queues</a><a href="tutorial-testing.html">Testing Guide</a><h4>Tools</h4><a href="testing.html">Testing</a><a href="artisan.html">Artisan CLI</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="contributing.html">Contributing</a><a href="gap-analysis.html">Gap Analysis</a></div></nav><main><h1>Directory Structure</h1>
-<p>Laravel V mirrors Laravel's layout, adapted to V modules.</p>
+<p>Laravel V mirrors <a href="https://github.com/laravel/go">Laravel Go's</a> layout,</p>
+<p>adapted to V's module system. The single deliberate divergence: Go's root</p>
+<p><code>models/</code> package lives at <code>app/models/</code> here, because two directories both</p>
+<p>declaring <code>module models</code> would collide on import. Everything else maps 1:1.</p>
 <pre data-lang="text"><code>my-app/
-  app/
-    controllers/task_controller.v   # HTTP handlers
-    models/task.v                   # ORM structs
-    providers/app_service_provider.v# Service bindings + middleware
+  main.v                        # Thin entry: laravel.run(bootstrap.options())
   bootstrap/
-    app.v                           # boot(), migrate(), seed()
-    providers.v                     # Provider registration notes
-  laravel/                          # Framework core (do not edit per-app)
-    application.v  router.v  orm.v  cache.v  validation.v
-    events.v  queue.v  auth.v  session.v  view.v  ...
+    app.v                       # options() + boot() + migrate() + seed()
   routes/
-    web.v                           # Route definitions
+    web.v                       # Browser routes (session, CSRF)
+    api.v                       # Stateless JSON routes under /api
+    channels.v                  # Broadcasting authorization
+  handlers/
+    welcome/show.v              # Plain handler functions (welcome.show)
+  app/
+    controllers/task_controller.v  # Struct handlers (alternative style)
+    models/task.v  post.v  user.v  # Plain ORM structs
+    providers/app_service_provider.v  # register() binds, boot() wires
+  jobs/send_welcome_email.v     # Queued structs with handle(mut app)
+  events/user_registered.v      # Typed event structs
+  listeners/send_welcome_email.v# register(mut app) subscriptions
+  commands/                     # ConsoleCommand structs + all() + boot_app()
+  services/stats.v              # Plain services via services.new(app)
+  database/
+    migrations/                 # Compiled-in schema builders, run_all()
+    seeders/                    # Starter data, run_all()
+    factories/                  # Pure test-data constructors
+  resources/
+    views/                      # {{ key }} templates
+    js/pages/                   # Inertia React pages (Welcome.tsx)
   tests/
-    *_test.v                        # v test suite
-  resources/views/                  # {{ key }} templates (created on demand)
-  storage/workflows/                # Workflow JSON state (created on demand)
-  public/build/                     # Built Vite assets + manifest.json
-  main.v                            # Entry point + artisan CLI
-  v.mod                             # Module name + version</code></pre>
-<h2>The App Directory</h2>
-<ul>
-<li><code>app/controllers/</code> — structs with handler methods. Each method takes <code>mut ctx laravel.Context</code> and returns <code>veb.Result</code>. See <a href="controllers.html">Controllers</a>.</li>
-<li><code>app/models/</code> — plain structs with ORM tags. See <a href="database.html">Database</a>.</li>
-<li><code>app/providers/</code> — <code>register()</code> binds services into the container; <code>boot()</code> registers middleware. See <a href="architecture.html">Architecture</a>.</li>
-</ul>
-<h2>The Bootstrap File</h2>
-<p><code>bootstrap/app.v</code> owns application lifecycle:</p>
-<pre data-lang="v"><code>pub fn boot() &amp;laravel.Application {
-    app := laravel.new_application()
-    app.register_provider(providers.AppServiceProvider{})
-    app.boot()
-    routes.web(app)
-    return app
-}</code></pre>
-<p><code>migrate()</code> creates tables, <code>seed()</code> inserts sample data. Both are called by the CLI (<code>v run . migrate</code>).</p>
-<h2>The Routes Directory</h2>
-<p>All HTTP routes live in <code>routes/web.v</code>:</p>
-<pre data-lang="v"><code>pub fn web(app &amp;laravel.Application) {
-    mut r := app.mut_router()
-    r.get('/tasks', controllers.TaskController{}.index)
-    r.post('/tasks', controllers.TaskController{}.store)
-}</code></pre>
-<h2>The Framework Directory</h2>
-<p><code>laravel/</code> is the framework. Prefer its public API (<code>new_*</code>, <code>bind</code> / <code>make</code>, <code>Router</code>, <code>Context</code>) over reaching into internals. Full surface: <a href="api.html">API Reference</a>.</p>
+    feature/                    # Full-stack tests through real routes
+    *_test.v                    # Unit + fuzz suites
+  laravel/                      # Framework core (do not edit per-app)
+  storage/workflows/            # Durable workflow JSON state (created on demand)
+  public/build/                 # Built Vite assets + manifest.json
+  v.mod                         # Module name + version</code></pre>
+<h2>Mapping to Laravel Go</h2>
+<table><thead><tr><th></th><th>32769711497118101108327111132</th><th>32769711497118101108328632</th><th>327811111610111532</th></tr></thead><tbody>
+<tr><td></td><td>324545454545454545454532</td><td>3245454545454545454532</td><td>32454545454532</td></tr>
+<tr><td></td><td>32961099710511046103111963222613414632961089711497118101108468211711040981111111161151161149711246791121161051111101154041419632</td><td>3296109971051104611896322261341463296108971149711810110846114117110409811111111611511611497112461111121161051111101154041419632</td><td>3276111119101114999711510158328632989711011532117112112101114999711510132102110321109710910111532</td></tr>
+<tr><td></td><td>329698111111116115116114971124797112112461031119632</td><td>329698111111116115116114971124797112112461189632</td><td>3296111112116105111110115404196321141011161171141101153296108971149711810110846791121161051111101159632</td></tr>
+<tr><td></td><td>32961141111171161011154711910198461031114432971121054610311144329910497110110101108115461031119632</td><td>32961141111171161011154711910198461184432971121054611844329910497110110101108115461189632</td><td>32839710910132115112108105116443210511099108463296471171129632104101971081161043211411111711610132</td></tr>
+<tr><td></td><td>329610497110100108101114115476011410111562479632</td><td>329610497110100108101114115476011410111562479632</td><td>32839710910159321014610346329610497110100108101114115471191011089911110910147115104111119461189632</td></tr>
+<tr><td></td><td>3296109111100101108115479632</td><td>32969711211247109111100101108115479632</td><td>326810511810111410310110032401091111001171081014511097109101329911110810810511510511111041593211510110132979811111810132</td></tr>
+<tr><td></td><td>32961061119811547964432961011181011101161154796443296108105115116101110101114115479632</td><td>32839710910132</td><td>328397109101321151179811599114105112116105111110471001051151129711699104321151049711210132</td></tr>
+<tr><td></td><td>32969911110910997110100115479632</td><td>32969911110910997110100115479632</td><td>32966711111011511110810167111109109971101009632105110116101114102979910132433296971081084041963211410110310511511611412132</td></tr>
+<tr><td></td><td>329610097116979897115101479632</td><td>329610097116979897115101479632</td><td>329610910510311497116105111110115964432961151011011001011141159644329610297991161111141051011159632</td></tr>
+<tr><td></td><td>329611510111411810599101115479632</td><td>329611510111411810599101115479632</td><td>329611510111411810599101115461101011194097112112419632105110115116101971003211110232961151011141181059910111546701141111094099116120419632</td></tr>
+<tr><td></td><td>32961161011151161154710210197116117114101479632</td><td>32961161011151161154710210197116117114101479632</td><td>329611610111511695114101113117101115116963210511011511610197100321111023272848480329910810510111011632</td></tr>
+</tbody></table>
+<h2>Composition Rule</h2>
+<p>Only <code>bootstrap/</code> and <code>commands/</code> compose providers and routes:</p>
+<p><code>commands.boot_app()</code> is the single composition root shared by HTTP,</p>
+<p>console, and tests, so the three can never drift apart. Nothing else imports</p>
+<p><code>bootstrap</code>, and framework code (<code>laravel/</code>) never imports app code.</p>
+<h2>Handlers vs Controllers</h2>
+<p><code>handlers/</code> holds plain functions — best for CRUD endpoints. <code>app/controllers/</code></p>
+<p>holds structs with methods — best when behavior or state is shared. Both are</p>
+<p>first-class; <code>r.resource(...)</code> accepts bound controller methods. See</p>
+<p><a href="controllers.html">Controllers</a> and the <code>writing-laravel-v-apps</code> skill.</p>
 <h2>Next Steps</h2>
-<p><a href="architecture.html">Architecture</a> · <a href="routing.html">Routing</a> · <a href="testing.html">Testing</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>
+<p><a href="architecture.html">Architecture</a> · <a href="routing.html">Routing</a> · <a href="laravel-go-parity.html">Laravel Go Parity</a> · <a href="testing.html">Testing</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

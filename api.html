@@ -48,11 +48,27 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <h2>Application &amp; Container</h2>
 <pre data-lang="v"><code>app := laravel.new_application() &amp;Application
 app.bind[T](service T)
-svc := app.make[T]() T        // panics when unbound: 'service not bound: ...'
+svc := app.make[T]() &amp;T        // shared heap ref; panics when unbound
 app.has[T]() bool
 mut r := app.mut_router() &amp;Router
 mut app.register_provider(p ServiceProvider)
 mut app.boot()                // calls boot() on providers in order</code></pre>
+<h2>Options &amp; Run (Laravel Go entry point)</h2>
+<pre data-lang="v"><code>pub struct Routes {
+pub mut:
+    web      fn (app &amp;Application) = default_routes
+    api      fn (app &amp;Application) = default_routes
+    channels fn (app &amp;Application) = default_routes
+    health   string = '/up'
+}
+pub struct Options {
+pub mut:
+    routes    Routes
+    providers []ServiceProvider
+    commands  []ConsoleCommand
+}
+laravel.run(bootstrap.options())   // serve $PORT/8080, or run a command
+laravel.health_check(mut ctx)      // '/up' handler shared by HTTP + console boot</code></pre>
 <pre data-lang="v"><code>pub interface ServiceProvider {
     register(mut app Application)
     boot(mut app Application)
@@ -84,6 +100,8 @@ r.get(path, handler) / r.post / r.put / r.patch / r.delete
 r.add(method, path, handler, middleware []string)
 r.add_with(method, full_path, handler, middleware []string)
 r.group(prefix string, cb fn (mut RouterGroup))
+r.resource(path, index, show, store, update, destroy HandlerFn)  // CRUD set
+r.fallback(handler HandlerFn)          // unmatched requests (default: 404)
 r.dispatch(mut ctx Context) veb.Result
 r.routes() []Route</code></pre>
 <p><code>RouterGroup</code>: <code>get / post / put / patch / delete</code>, <code>middleware(name)</code>, nested <code>group()</code>.</p>
