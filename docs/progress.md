@@ -3,7 +3,7 @@
 ## Current status
 
 The framework has a working end-to-end core and is published at
-https://github.com/metif12/laravel-v.
+https://github.com/laravel-v/laravel.
 
 ## Completed
 

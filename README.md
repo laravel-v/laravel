@@ -34,12 +34,18 @@ laravel-v/
 
 ## Documentation
 
-- `docs/goals.md`
-- `docs/progress.md`
-- `docs/roadmap.md`
-- `docs/services.md`
-- `docs/testing.md`
-- `docs/architecture.md`
+- [API reference](docs/api.md)
+- [Goals](docs/goals.md)
+- [Progress](docs/progress.md)
+- [Roadmap](docs/roadmap.md)
+- [Services](docs/services.md)
+- [Testing](docs/testing.md)
+- [Architecture](docs/architecture.md)
+- [Benchmarks](docs/benchmark.md)
+- [Production](docs/production.md)
+
+Repository: https://github.com/laravel-v/laravel
+Docs site: https://laravel-v.github.io/laravel/
 
 ## Example Route
 
