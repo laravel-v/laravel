@@ -23,11 +23,9 @@ https://github.com/metif12/laravel-v.
 - Deeper auth and database tooling
 - More complete frontend integration
 - Additional queue drivers
-- Broader test utilities
+- WebSocket support
 
 ## Known limitations
 
 - Queue drivers are in-memory only.
-- Migration support is basic.
 - Frontend integration is minimal.
-- WebSocket support is not implemented.

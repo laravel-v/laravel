@@ -13,10 +13,13 @@ pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
 
 pub fn (c TaskController) store(mut ctx laravel.Context) veb.Result {
 	validator := ctx.app.make[laravel.Validator]()
+	if ctx.req.data.len > 255 {
+		return ctx.text('payload too large')
+	}
 	data := validator.validate({
 		'title': ctx.req.data
 	}, {
-		'title': 'required'
+		'title': 'required|max:255'
 	}) or {
 		return ctx.text(err.msg())
 	}

@@ -1,4 +1,5 @@
 module laravel
+
 import veb
 
 // MiddlewareFn runs before a route handler. Return false to stop dispatch.
@@ -21,6 +22,7 @@ pub struct Router {
 mut:
 	app        &Application = unsafe { nil }
 	routes     []Route
+	exact      map[string]int
 	middleware map[string]MiddlewareFn
 	prefix     string
 	group_mw   []string
@@ -30,6 +32,7 @@ mut:
 pub fn new_router(app &Application) Router {
 	return Router{
 		app:        app
+		exact:      map[string]int{}
 		middleware: map[string]MiddlewareFn{}
 	}
 }
@@ -55,6 +58,7 @@ pub fn (mut r Router) add(method string, path string, handler HandlerFn, middlew
 		handler:    handler
 		middleware: mw
 	}
+	r.exact[method.to_upper() + ' ' + full_path] = r.routes.len - 1
 }
 
 pub fn (mut r Router) get(path string, handler HandlerFn) {
@@ -107,6 +111,27 @@ pub fn (mut g RouterGroup) post(path string, handler HandlerFn) {
 	g.router.add_with('POST', g.prefix + path, handler, g.middleware)
 }
 
+pub fn (mut g RouterGroup) put(path string, handler HandlerFn) {
+	g.router.add_with('PUT', g.prefix + path, handler, g.middleware)
+}
+
+pub fn (mut g RouterGroup) delete(path string, handler HandlerFn) {
+	g.router.add_with('DELETE', g.prefix + path, handler, g.middleware)
+}
+
+pub fn (mut g RouterGroup) patch(path string, handler HandlerFn) {
+	g.router.add_with('PATCH', g.prefix + path, handler, g.middleware)
+}
+
+pub fn (mut g RouterGroup) group(prefix string, cb fn (mut RouterGroup)) {
+	mut ng := RouterGroup{
+		router:     g.router
+		prefix:     normalize_path(g.prefix + prefix)
+		middleware: g.middleware.clone()
+	}
+	cb(mut ng)
+}
+
 // add_with registers a route with an explicit full path.
 pub fn (mut r Router) add_with(method string, path string, handler HandlerFn, middleware []string) {
 	full_path := normalize_path(path)
@@ -116,6 +141,7 @@ pub fn (mut r Router) add_with(method string, path string, handler HandlerFn, mi
 		handler:    handler
 		middleware: middleware.clone()
 	}
+	r.exact[method.to_upper() + ' ' + full_path] = r.routes.len - 1
 }
 
 // dispatch resolves and runs a route.
@@ -123,13 +149,29 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 	method := ctx.req.method.str().to_upper()
 	path := request_path(ctx.req.url)
 	ctx.app = r.app
+	ctx.params = map[string]string{}
+	key := method + ' ' + path
+	if idx := r.exact[key] {
+		route := r.routes[idx]
+		for name in route.middleware {
+			if mw := r.middleware[name] {
+				ok, res := mw(mut ctx)
+				if !ok {
+					return res
+				}
+			}
+		}
+		return route.handler(mut ctx)
+	}
 	for route in r.routes {
 		if route.method != method {
 			continue
 		}
-		if !match_path(route.path, path) {
+		mut params := map[string]string{}
+		if !match_path_with_params(route.path, path, mut params) {
 			continue
 		}
+		ctx.params = params
 		for name in route.middleware {
 			if mw := r.middleware[name] {
 				ok, res := mw(mut ctx)
@@ -169,7 +211,14 @@ pub fn (mut app App) handle(mut ctx Context, path string) veb.Result {
 pub struct Context {
 	veb.Context
 pub mut:
-	app &Application
+	app    &Application
+	user   string
+	params map[string]string
+}
+
+// param returns a route parameter by name.
+pub fn (ctx &Context) param(name string) string {
+	return ctx.params[name] or { '' }
 }
 
 // helper functions
@@ -200,7 +249,7 @@ fn request_path(url string) string {
 	return normalize_path(p)
 }
 
-fn match_path(pattern string, actual string) bool {
+fn match_path_with_params(pattern string, actual string, mut params map[string]string) bool {
 	if pattern == actual {
 		return true
 	}
@@ -216,8 +265,24 @@ fn match_path(pattern string, actual string) bool {
 			return false
 		}
 		for i in 0 .. base_len {
-			if !segment_matches(ps[i], safe_segment(actual_parts, i)) {
+			pseg := ps[i]
+			aseg := safe_segment(actual_parts, i)
+			if !segment_matches(pseg, aseg) {
 				return false
+			}
+			if pseg.starts_with(':') {
+				params[pseg.trim_left(':')] = aseg
+			}
+		}
+		if ps.len > 0 {
+			tail_seg := ps[ps.len - 1]
+			if tail_seg.starts_with(':') {
+				param_name := tail_seg.all_before('.').trim_left(':')
+				mut tail_parts := []string{}
+				for i in base_len .. actual_parts.len {
+					tail_parts << actual_parts[i]
+				}
+				params[param_name] = tail_parts.join('/')
 			}
 		}
 		return true
@@ -228,6 +293,9 @@ fn match_path(pattern string, actual string) bool {
 	for i in 0 .. ps.len {
 		if !segment_matches(ps[i], actual_parts[i]) {
 			return false
+		}
+		if ps[i].starts_with(':') {
+			params[ps[i].trim_left(':')] = actual_parts[i]
 		}
 	}
 	return true

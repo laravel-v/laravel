@@ -24,3 +24,15 @@ pub fn (s Session) get(key string) ?string {
 pub fn (mut s Session) forget(key string) {
 	s.values.delete(key)
 }
+
+pub fn (s Session) has(key string) bool {
+	return key in s.values
+}
+
+pub fn (s Session) all() map[string]string {
+	return s.values.clone()
+}
+
+pub fn (mut s Session) flush() {
+	s.values.clear()
+}

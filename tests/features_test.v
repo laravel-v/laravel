@@ -21,7 +21,9 @@ fn test_view() {
 	os.mkdir_all('resources/views') or {}
 	os.write_file('resources/views/hello.html', 'Hello {{ name }}') or {}
 	v := laravel.new_view()
-	assert v.render('hello.html', {'name': 'V'}) == 'Hello V'
+	assert v.render('hello.html', {
+		'name': 'V'
+	}) == 'Hello V'
 }
 
 fn test_password() {
@@ -40,7 +42,7 @@ fn test_session() {
 }
 
 fn test_openapi() {
-	routes := [laravel.Route{method: 'GET', path: '/tasks'}]
+	routes := [laravel.Route{ method: 'GET', path: '/tasks' }]
 	out := laravel.openapi_json('Laravel V', routes)
 	assert out.contains('/tasks')
 }

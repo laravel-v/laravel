@@ -18,15 +18,19 @@
 - Template and Inertia integration
 - Vite asset pipeline
 - Durable workflow persistence improvements
-- Policy and gate helpers
-- Broader HTTP test utilities
+- WebSocket support
 
 ## Planned
 
 - Redis and SQS queue drivers
-- JWT refresh and session authentication
-- Migration and seeder files with rollback
-- Multi-database support
-- WebSocket support
+
+## Completed (additional)
+
+- JWT refresh and session authentication helpers
+- Migration rollback and seed runners
+- Multi-database connection manager
 - OpenAPI generation improvements
-- Production deployment guides
+- Policy and gate helpers
+- Broader HTTP test utilities
+- Asset helpers
+- Production deployment guide

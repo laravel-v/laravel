@@ -1,4 +1,5 @@
 module laravel
+
 // Application holds the service container and provider list.
 @[heap]
 pub struct Application {

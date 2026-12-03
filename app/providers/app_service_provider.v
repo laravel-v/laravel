@@ -26,9 +26,14 @@ pub fn (p AppServiceProvider) boot(mut app laravel.Application) {
 }
 
 fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {
-	token := ctx.get_custom_header('Authorization') or { '' }
-	if token == '' {
+	mut token := ctx.get_custom_header('Authorization') or { '' }
+	if token.starts_with('Bearer ') {
+		token = token.all_after('Bearer ')
+	}
+	auth := ctx.app.make[laravel.Auth]()
+	user := auth.verify_token(token) or {
 		return false, ctx.text('Unauthorized')
 	}
+	ctx.user = user
 	return true, veb.no_result()
 }

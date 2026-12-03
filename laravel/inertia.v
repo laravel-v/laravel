@@ -10,10 +10,10 @@ pub:
 	version   string = '1'
 }
 
-pub fn inertia_response(mut ctx veb.Context, component string, props map[string]string, url string) veb.Result {
+pub fn inertia_response(mut ctx laravel.Context, component string, props map[string]string, url string) veb.Result {
 	return ctx.json(InertiaPage{
 		component: component
-		props: props
-		url: url
+		props:     props
+		url:       url
 	})
 }
