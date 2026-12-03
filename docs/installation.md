@@ -9,6 +9,27 @@ example application boots from `main.v` and serves on port 8080.
 - SQLite amalgamation installed for your V toolchain
 - A C compiler supported by V
 
+## Create a project
+
+Linux and macOS:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+```
+
+Windows (PowerShell):
+
+```powershell
+$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravel-v/laravel/main/install.ps1).Content
+& ([scriptblock]::Create($s)) my-app
+```
+
+From a source checkout, the artisan CLI can also scaffold a project:
+
+```sh
+v run . new my-app
+```
+
 ## Getting started
 
 Clone the repository, install the SQLite dependency if needed, and run the app:

@@ -5,6 +5,16 @@ It combines V's fast compilation, memory safety, and `veb` web server with
 Laravel-style routing, Eloquent-like ORM helpers, validation, caching, events,
 queues, authentication helpers, and a service container.
 
+## Create a project
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+```
+
+Windows: install.ps1 provides the same scaffold from PowerShell.
+
+From a checkout: `v run . new my-app`.
+
 ## Run
 
 ```sh
