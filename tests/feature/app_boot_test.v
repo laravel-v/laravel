@@ -24,6 +24,16 @@ fn test_options_health() {
 	laravel.assert_see(ctx, 'ok')
 }
 
+fn test_named_routes_and_url_generation() {
+	app := boot_migrated()
+	mut r := app.mut_router()
+	assert r.url_for('tasks.index', map[string]string{}) == '/tasks'
+	assert r.url_for('tasks.show', {
+		'id': '7'
+	}) == '/tasks/7'
+	assert r.url_for('no.such.route', map[string]string{}) == ''
+}
+
 fn test_options_welcome() {
 	app := boot_migrated()
 	ctx := laravel.test_request(app, 'GET', '/', '') or { panic(err) }

@@ -1,22 +1,25 @@
 module routes
 
-import veb
 import laravel
 import app.controllers
 import handlers.welcome
 
 // web registers the browser routes (session, CSRF), mirroring Laravel Go's
-// routes/web.go. Stateless JSON endpoints live in api.v.
-pub fn web(app &laravel.Application) {
-	mut r := app.mut_router()
+// routes/web.go. The router and config arrive as explicit parameters —
+// constructed once in `bootstrap.options()` / `commands.boot_app` — so
+// this file only declares routes and never touches the container.
+pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+	_ = cfg
 	r.get('/', welcome.show)
-	c := controllers.TaskController{}
-	r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)
+	r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+	r.get_named('/tasks/:id', controllers.tasks_show, 'tasks.show')
+	r.post('/tasks', controllers.tasks_store)
+	r.put('/tasks/:id', controllers.tasks_update)
+	r.patch('/tasks/:id', controllers.tasks_update)
+	r.delete('/tasks/:id', controllers.tasks_destroy)
 	r.group('/admin', fn (mut g laravel.RouterGroup) {
 		g.middleware('auth')
-		g.get('/tasks', controllers.TaskController{}.index)
+		g.get('/tasks', controllers.tasks_index)
 	})
-	r.fallback(fn (mut ctx laravel.Context) veb.Result {
-		return ctx.not_found()
-	})
+	r.fallback(laravel.not_found_handler)
 }

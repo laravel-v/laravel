@@ -8,9 +8,9 @@ current: update this file with every change that moves a row.
 
 | Laravel Go | Laravel V | Where |
 | ---------- | --------- | ----- |
-| `laravel.Run(bootstrap.Options())` | `laravel.run(bootstrap.options())` | `laravel/options.v`, `bootstrap/app.v`, `main.v` |
-| `Routes{Web, API, Channels, Health}` | `laravel.Routes{web, api, channels, health}` | `laravel/options.v`, `routes/` |
-| `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | `routes/` (+ `/up` health route) |
+| `laravel.Run(bootstrap.Options())` | `boot()` + `laravel.run(app, options())` | `laravel/options.v`, `bootstrap/app.v`, `main.v` |
+| `Routes{Web, API, Channels, Health}` | `Options{providers, commands}` + direct `routes.web/api/channels(mut r, cfg)` calls | Same split/files/signatures; direct calls (stock 0.5.2 vs stored fns) |
+| `routes/web.go, api.go, channels.go` (`Web(route, cfg)`) | `routes/web.v, api.v, channels.v` (`web(mut r, cfg)`) | Same split, same injected signatures (+ `/up` health route) |
 | `handlers/<res>/` packages | `handlers/<res>/` modules | `handlers/welcome/show.v` |
 | Plain-struct jobs with `handle` | `laravel.Job` + `handle(mut app)` | `jobs/`, `laravel/queue.v` |
 | Typed events + listeners | `listen[T]` / `dispatch` + `listeners.register` | `events/`, `listeners/`, `laravel/events.v` |
@@ -29,9 +29,9 @@ current: update this file with every change that moves a row.
 | Entry casing | `laravel.Run(bootstrap.Options())` | `laravel.run(bootstrap.options())` | V bans uppercase fn names |
 | Models home | root `models/` | `app/models/` | Two `module models` dirs would collide on import |
 | Service access | `services.From(ctx)` globals | `services.new(app)`, `app.make[T]() &T` | No globals; container returns shared heap refs |
-| Resource routes | `Route::resource` magic | `r.resource(path, c.index, c.show, c.store, c.update, c.destroy)` | Explicit handler list; method values passed directly (0.5.2 C-backend bug forbids storing them) |
+| Resource routes | `Route::resource` magic | explicit five routes; `r.resource(...)` kept for scaffolds | No hidden registration in app code; scaffold helper documents its table |
 | Interface slices | `[]iface{c{}}` literals | append-built (`mut out := []Iface{}; out << C{}`) | 0.5.2 parser rejects interface literals |
-| Fallback | framework default 404 | `r.fallback(handler)` opt-in | Explicit over implicit; default stays 404 |
+| Fallback | framework default 404 | `r.fallback(laravel.not_found_handler)` opt-in | Explicit over implicit; no closure, no `veb` import |
 | ORM writes | generic `save[T]` per model | `save[Task]` + `exec_raw` for other models | Stock 0.5.2 instantiates generic `sql insert` once per binary; `select` (`all`/`find`) is unaffected |
 
 ## Still Missing

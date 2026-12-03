@@ -13,7 +13,7 @@ not search `./.vmodules`). Install and pin a version next to the checkout:
 ```sh
 mkdir -p ~/.vmodules
 git clone https://github.com/laravel-v/framework ~/.vmodules/laravel
-git -C ~/.vmodules/laravel checkout v0.1.1
+git -C ~/.vmodules/laravel checkout v0.3.1
 ```
 
 CI does exactly this on every run (see `.github/workflows/ci.yml`).
@@ -26,7 +26,10 @@ CI does exactly this on every run (see `.github/workflows/ci.yml`).
   (`v -check`, `v vet`, `v test tests/`, `v -prod` build + boot smoke) against
   the framework commit before tagging.
 - Breaking framework changes bump the minor version and are listed in the
-  skeleton `CHANGELOG.md` under Unreleased with the new pin.
+  skeleton `CHANGELOG.md` under Unreleased with the new pin. Skipped/yanked
+  tags (v0.2.0's stored-`RouteSet` and v0.3.0's `mut`-on-`&Application`
+  parameter both crash on stock 0.5.2) are documented in the skeleton
+  changelog — never pin them.
 
 ## What lives where
 

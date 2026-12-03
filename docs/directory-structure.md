@@ -47,7 +47,7 @@ my-app/
 | ---------- | --------- | ----- |
 | `main.go` → `laravel.Run(bootstrap.Options())` | `main.v` → `laravel.run(bootstrap.options())` | Lowercase: V bans uppercase fn names |
 | `bootstrap/app.go` | `bootstrap/app.v` | `options()` returns `laravel.Options` |
-| `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | Same split, incl. `/up` health route |
+| `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | Same split, same `web(mut r, cfg)` signatures, incl. `/up` health route |
 | `handlers/<res>/` | `handlers/<res>/` | Same; e.g. `handlers/welcome/show.v` |
 | `models/` | `app/models/` | Diverged (module-name collision); see above |
 | `jobs/`, `events/`, `listeners/` | Same | Same subscription/dispatch shape |
@@ -58,17 +58,21 @@ my-app/
 
 ## Composition Rule
 
-Only `bootstrap/` and `commands/` compose providers and routes:
-`commands.boot_app()` is the single composition root shared by HTTP,
-console, and tests, so the three can never drift apart. Nothing else imports
-`bootstrap`, and framework code (`laravel/`) never imports app code.
+Only `bootstrap/` and `commands/` compose providers and routes, via
+`laravel.base_app()` + direct route-file calls + `laravel.register_core()`
+— the same steps in `bootstrap.boot()`, `commands.boot_app()`, and the
+`laravel.run` app path — so HTTP, console, and tests can never drift
+apart. Nothing else imports `bootstrap`, and framework code (`laravel/`)
+never imports app code. Route files receive `mut r &laravel.Router` and
+`cfg &laravel.Config` as parameters and never reach into the container.
 
 ## Handlers vs Controllers
 
 `handlers/` holds plain functions — best for CRUD endpoints. `app/controllers/`
-holds structs with methods — best when behavior or state is shared. Both are
-first-class; `r.resource(...)` accepts bound controller methods. See
-[Controllers](controllers.md) and the `writing-laravel-v-apps` skill.
+holds plain-function modules per resource (`tasks_index`, `tasks_show`, ...).
+Both are first-class; a handler is anything of type
+`fn (mut laravel.Context) veb.Result`, checked by the compiler at the route
+line. See [Controllers](controllers.md) and the `writing-laravel-v-apps` skill.
 
 ## Next Steps
 

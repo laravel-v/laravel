@@ -17,21 +17,27 @@ mut app.boot()                // calls boot() on providers in order
 ## Options & Run (Laravel Go entry point)
 
 ```v
-pub struct Routes {
-pub mut:
-    web      fn (app &Application) = default_routes
-    api      fn (app &Application) = default_routes
-    channels fn (app &Application) = default_routes
-    health   string = '/up'
-}
 pub struct Options {
 pub mut:
-    routes    Routes
     providers []ServiceProvider
     commands  []ConsoleCommand
 }
-laravel.run(bootstrap.options())   // serve $PORT/8080, or run a command
-laravel.health_check(mut ctx)      // '/up' handler shared by HTTP + console boot
+mut app := bootstrap.boot()              // base_app + route files + register_core
+laravel.run(app, bootstrap.options())      // console dispatch or serve $PORT/8080
+laravel.base_app(opts Options) &Application
+laravel.register_core(mut app, health string)
+laravel.health_check(mut ctx)      // '/up' handler
+laravel.not_found_handler          // declarative fallback
+laravel.default_config() Config
+```
+
+Route files are plain functions called directly — never stored as values
+(stock 0.5.2 miscompiles stored cross-module `fn (mut &Router, ...)`):
+
+```v
+pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+    r.get('/', welcome.show)
+}
 ```
 
 ```v
@@ -60,6 +66,7 @@ laravel.app_auth(app) &Auth
 ```v
 pub type HandlerFn    = fn (mut Context) veb.Result
 pub type MiddlewareFn = fn (mut Context) (bool, veb.Result)
+pub type RouteSet     = fn (mut r &Router, cfg &Config)
 
 pub struct Route {
 pub:
@@ -68,17 +75,20 @@ pub:
     middleware []string
 }
 
-mut r := laravel.new_router(app)
+mut r := app.mut_router() &Router     // bootstrap builds it; route files receive it
 r.register_middleware(name string, mw MiddlewareFn)
 r.use(names []string)                              // global middleware for later routes
 r.get(path, handler) / r.post / r.put / r.patch / r.delete
+r.get_named(path, handler, name)                   // + put/post/patch/delete_named
+r.url_for(name string, params map[string]string) string
 r.add(method, path, handler, middleware []string)
 r.add_with(method, full_path, handler, middleware []string)
 r.group(prefix string, cb fn (mut RouterGroup))
-r.resource(path, index, show, store, update, destroy HandlerFn)  // CRUD set
+r.resource(path, index, show, store, update, destroy HandlerFn)  // CRUD set, no names
 r.fallback(handler HandlerFn)          // unmatched requests (default: 404)
 r.dispatch(mut ctx Context) veb.Result
 r.routes() []Route
+laravel.not_found_handler              // declarative fallback: r.fallback(laravel.not_found_handler)
 ```
 
 `RouterGroup`: `get / post / put / patch / delete`, `middleware(name)`, nested `group()`.
@@ -390,11 +400,11 @@ sched.run_due(mut app, force bool) []string
 
 | Symbol | Description |
 | ------ | ----------- |
-| `bootstrap.boot() &Application` | Create app, register provider, boot, register routes |
-| `bootstrap.migrate()` | Create `tasks` table + print `migrated` |
-| `bootstrap.seed()` | Insert sample task + print `seeded` |
-| `routes.web(app)` | `/`, `/tasks` (GET/POST), `/admin/*` group |
-| `controllers.TaskController{}.index / .store` | List as JSON / validate + save |
+| `bootstrap.boot() &Application` | Build app via `laravel.build_app(options())` |
+| `bootstrap.migrate()` | Create `tasks` + `posts` tables + print `migrated` |
+| `bootstrap.seed()` | Insert sample task/post + print `seeded` |
+| `routes.web(mut r, cfg)` | `/`, named `/tasks` set, `/admin/*` group, declarative fallback |
+| `controllers.tasks_index / .tasks_store` | List as JSON / validate + save |
 | `models.Task{ id, title, completed, user_id }` | `@[table: 'tasks']`, `is_pending()` helper |
 
 Next: [Introduction](index.md) · [Testing](testing.md) · [Artisan CLI](artisan.md)

@@ -7,40 +7,41 @@ import routes
 import database.migrations
 import database.seeders
 
-// options wires the application explicitly — routes, middleware drivers,
-// database, schedule, listeners, jobs, commands, and services — mirroring
-// Laravel Go's `bootstrap.Options()`. There are no globals: `laravel.run`
-// consumes exactly this value.
+// Options wires the application explicitly — providers and commands —
+// mirroring Laravel Go's `bootstrap.Options()`. Route files are plain
+// functions (`pub fn web(mut r &laravel.Router, cfg &laravel.Config)`)
+// called directly by `boot()` below: stock V 0.5.2 miscompiles stored
+// cross-module function values, so no indirection is used. There are no
+// globals.
 //
 // ```v
-// // main.v
-// import laravel
-// import bootstrap
-//
-// fn main() {
-// 	laravel.run(bootstrap.options())
+// // routes/web.v
+// pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+//     r.get('/', welcome.show)
 // }
 // ```
 pub fn options() laravel.Options {
 	mut providers_list := []laravel.ServiceProvider{}
 	providers_list << providers.AppServiceProvider{}
 	return laravel.Options{
-		routes:    laravel.Routes{
-			web:      routes.web
-			api:      routes.api
-			channels: routes.channels
-			health:   '/up'
-		}
 		providers: providers_list
 		commands:  commands.all()
 	}
 }
 
-// boot builds a fully wired application for tests and the console. It shares
-// the composition root with `options()` (`commands.boot_app`) so HTTP,
-// console, and tests can never drift apart.
+// boot builds a fully wired application for tests and the console: providers,
+// config, route files (direct calls), core routes. It shares
+// `laravel.base_app` + `laravel.register_core` with every other boot path,
+// so HTTP, console, and tests can never drift apart.
 pub fn boot() &laravel.Application {
-	return commands.boot_app()
+	mut app := laravel.base_app(options())
+	mut cfg := app.make[laravel.Config]()
+	mut r := app.mut_router()
+	routes.web(mut r, cfg)
+	routes.api(mut r, cfg)
+	routes.channels(mut r, cfg)
+	laravel.register_core(mut app, '/up')
+	return app
 }
 
 // migrate runs the compiled-in migrations (see database/migrations/).

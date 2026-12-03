@@ -8,16 +8,15 @@ If you know Laravel, you already know Laravel V. If you know V, you can be produ
 
 ```v
 // routes/web.v
-pub fn web(app &laravel.Application) {
-    mut r := app.mut_router()
-    r.get('/tasks', controllers.TaskController{}.index)
-    r.post('/tasks', controllers.TaskController{}.store)
+pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+    r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+    r.post('/tasks', controllers.tasks_store)
 }
 ```
 
 ```v
 // app/controllers/task_controller.v
-pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
+pub fn tasks_index(mut ctx laravel.Context) veb.Result {
     tasks := ctx.app.make[laravel.ORM]().all[models.Task]()
     return ctx.json(tasks)
 }

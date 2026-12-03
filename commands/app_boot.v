@@ -4,26 +4,29 @@ import laravel
 import app.providers
 import routes
 
-// boot_app composes the application: providers, boot, routes. It is the
-// single composition root used by `laravel.Run` commands and by
-// `bootstrap.Options()`-based boot alike, so CLI and HTTP always share one
-// wiring. (Only `commands/` and `bootstrap/` compose providers; nothing else
-// may, which keeps the dependency direction acyclic.)
+// boot_app composes the application for console commands: providers, config,
+// route files (direct calls — never stored function values, see the note on
+// `laravel.Options`), core routes. It mirrors `bootstrap.boot()` step for
+// step so CLI and HTTP always share one wiring. (Only `commands/` and
+// `bootstrap/` compose providers; nothing else may, which keeps the
+// dependency direction acyclic.)
 pub fn boot_app() &laravel.Application {
-	mut app := laravel.new_application()
-	app.register_provider(providers.AppServiceProvider{})
-	app.boot()
-	routes.web(app)
-	routes.api(app)
-	routes.channels(app)
-	mut router := app.mut_router()
-	router.get('/up', laravel.health_check)
-	app.bind[laravel.Router](*app.mut_router())
+	mut providers_list := []laravel.ServiceProvider{}
+	providers_list << providers.AppServiceProvider{}
+	mut app := laravel.base_app(laravel.Options{
+		providers: providers_list
+	})
+	mut cfg := app.make[laravel.Config]()
+	mut r := app.mut_router()
+	routes.web(mut r, cfg)
+	routes.api(mut r, cfg)
+	routes.channels(mut r, cfg)
+	laravel.register_core(mut app, '/up')
 	return app
 }
 
 // all returns every artisan-style command, mirroring Laravel Go's
-// `commands.All`. `serve` is intentionally absent: it is a `Run` built-in.
+// `commands.All`. `serve` is intentionally absent: it is a `run` built-in.
 pub fn all() []laravel.ConsoleCommand {
 	mut out := []laravel.ConsoleCommand{}
 	out << MigrateCommand{}

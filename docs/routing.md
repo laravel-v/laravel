@@ -1,11 +1,36 @@
 # Routing
 
-Define routes in `routes/web.v` against the application router. The router dispatches through a `veb` catch-all handler.
+Define routes in `routes/web.v` (browser), `routes/api.v` (stateless JSON),
+`routes/channels.v` (broadcasting auth). Each file is one function receiving
+the router and the config — mirroring Laravel Go's `func Web(route
+*routing.Router, cfg *config.Config)`:
+
+```v
+// routes/web.v
+module routes
+
+import laravel
+import app.controllers
+import handlers.welcome
+
+pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+    _ = cfg
+    r.get('/', welcome.show)
+    r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+    r.post('/tasks', controllers.tasks_store)
+}
+```
+
+The router and config are constructed once by `bootstrap.options()` and
+passed in (`laravel.build_app`); route files never touch the container.
+`&Router` (not a value) is deliberate: `Router` is `@[heap]` and grows its
+route table as files register, so a value copy would silently drop appends.
+
+The router dispatches through a `veb` catch-all handler.
 
 ## Basic Routes
 
 ```v
-mut r := app.mut_router()
 r.get('/tasks', handler)
 r.post('/tasks', handler)
 r.put('/tasks/:id', handler)
@@ -13,11 +38,13 @@ r.patch('/tasks/:id', handler)
 r.delete('/tasks/:id', handler)
 ```
 
-Handlers are `HandlerFn`: `fn (mut ctx laravel.Context) veb.Result`. Controller methods qualify directly:
+Handlers are `HandlerFn`: `fn (mut ctx laravel.Context) veb.Result`. Plain
+module functions qualify directly, and a mismatched signature fails the
+build at the route line — compile-time checked, unlike string-based routing:
 
 ```v
-r.get('/tasks', controllers.TaskController{}.index)
-r.post('/tasks', controllers.TaskController{}.store)
+r.get('/tasks', controllers.tasks_index)
+r.post('/tasks', controllers.tasks_store)
 ```
 
 For explicit method lists or middleware, use `add`:
@@ -50,6 +77,28 @@ r.get('/files/:path...', file_handler)
 
 Query strings are stripped before matching and remain available via `veb.Context`.
 
+## Named Routes and URL Generation
+
+Name a route with a `*_named` variant, then build URLs with `url_for`
+(no string concatenation in handlers and views):
+
+```v
+r.get_named('/posts/:post', controllers.tasks_show, 'posts.show')
+r.post_named('/posts', controllers.tasks_store, 'posts.store')
+
+url := r.url_for('posts.show', {'post': '42'}) // '/posts/42'
+```
+
+Unknown names yield `''`; pass ids as strings (`.str()`). Names are
+runtime-checked strings — V cannot compare a parameter map against route
+templates at compile time, so prefer the `*_named` call sitting next to the
+route over distant string literals.
+
+Why `get_named(path, handler, name)` instead of Go-style chaining
+(`r.get(...).Name(...)`)? V temporaries are immutable: a mutating `.name()`
+on a return value is rejected by the compiler, so the name travels as an
+explicit argument. Same one-liner, honest about V semantics.
+
 ## Route Groups
 
 Groups share a prefix and middleware. They nest, with children inheriting both:
@@ -57,7 +106,7 @@ Groups share a prefix and middleware. They nest, with children inheriting both:
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
     g.group('/v1', fn (mut v1 laravel.RouterGroup) {
         v1.get('/stats', stats_handler) // → /admin/v1/stats
     })
@@ -80,29 +129,30 @@ Prefer group middleware for scoped behavior; see [Middleware](middleware.md).
 ## Listing Routes
 
 ```v
-for route in app.mut_router().routes() {
+mut r := app.mut_router()
+for route in r.routes() {
     println('${route.method} ${route.path}')
 }
 ```
 
 ## Resource Routes
 
-`resource()` registers the conventional CRUD routes for a path, mirroring
-Laravel's `Route::resource`. Handlers are passed explicitly — typically bound
-controller methods:
+Prefer explicit routes (five lines read better than one magic call, and each
+line can carry its own name):
 
 ```v
-c := controllers.TaskController{}
-r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)
+r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+r.post('/tasks', controllers.tasks_store)
+r.get_named('/tasks/:id', controllers.tasks_show, 'tasks.show')
+r.put('/tasks/:id', controllers.tasks_update)
+r.patch('/tasks/:id', controllers.tasks_update)
+r.delete('/tasks/:id', controllers.tasks_destroy)
 ```
 
-| Method      | Path       | Handler |
-| ----------- | ---------- | ------- |
-| GET         | /tasks     | index   |
-| POST        | /tasks     | store   |
-| GET         | /tasks/:id | show    |
-| PUT / PATCH | /tasks/:id | update  |
-| DELETE      | /tasks/:id | destroy |
+`r.resource(path, index, show, store, update, destroy)` remains for
+scaffolds: it registers exactly the table above (without names). Handlers
+are passed explicitly as values; on stock V 0.5.2 pass bound method values
+directly as call arguments (storing them in variables mis-compiles).
 
 Web, API, and channel routes live in separate files mirroring Laravel Go:
 `routes/web.v` (browser), `routes/api.v` (stateless `/api/*`),
@@ -112,12 +162,10 @@ three plus the `/up` health route.
 ## Fallback Routes
 
 `fallback()` handles requests that match no route. Without it, unmatched
-requests get a 404:
+requests get a 404. Use the framework helper — no closure, no `veb` import:
 
 ```v
-r.fallback(fn (mut ctx laravel.Context) veb.Result {
-    return ctx.not_found()
-})
+r.fallback(laravel.not_found_handler)
 ```
 
 ## OpenAPI Generation
@@ -125,7 +173,8 @@ r.fallback(fn (mut ctx laravel.Context) veb.Result {
 `routes()` feeds directly into OpenAPI generation — see [OpenAPI](openapi.md).
 
 ```v
-json := laravel.openapi_json('Tasks API', app.mut_router().routes())
+mut r := app.mut_router()
+json := laravel.openapi_json('Tasks API', r.routes())
 ```
 
 Next: [Middleware](middleware.md) · [Controllers](controllers.md) · [Requests & Responses](requests-responses.md)

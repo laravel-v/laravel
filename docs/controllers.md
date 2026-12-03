@@ -1,6 +1,8 @@
 # Controllers
 
-Controllers are plain V structs whose methods handle requests. No base class, no magic.
+Controllers are plain modules of handler functions. No structs, no base
+class, no instantiation in route files — mirroring Laravel Go's handler
+functions (`posts.Index`).
 
 ## Basic Controllers
 
@@ -11,19 +13,19 @@ import veb
 import laravel
 import app.models
 
-pub struct TaskController {}
-
-pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
+pub fn tasks_index(mut ctx laravel.Context) veb.Result {
     tasks := ctx.app.make[laravel.ORM]().all[models.Task]()
     return ctx.json(tasks)
 }
 ```
 
-Register methods as route handlers — the method value satisfies `HandlerFn`:
+Register functions as route handlers — the type must be exactly `HandlerFn`
+(`fn (mut laravel.Context) veb.Result`), which the compiler checks at the
+route line:
 
 ```v
-r.get('/tasks', controllers.TaskController{}.index)
-r.post('/tasks', controllers.TaskController{}.store)
+r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+r.post('/tasks', controllers.tasks_store)
 ```
 
 ## Handling Input
@@ -31,7 +33,7 @@ r.post('/tasks', controllers.TaskController{}.store)
 Resolve services through `ctx.app`. Validate before writing:
 
 ```v
-pub fn (c TaskController) store(mut ctx laravel.Context) veb.Result {
+pub fn tasks_store(mut ctx laravel.Context) veb.Result {
     if ctx.req.data.len > 255 {
         return ctx.text('payload too large')
     }

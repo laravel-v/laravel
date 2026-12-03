@@ -49,16 +49,9 @@ Rule: only `bootstrap/` and `commands/` compose providers and routes
 
 ## How To (copy these patterns)
 
-**Routes** (`routes/web.v`): `r.get/post/put/patch/delete(path, handler)`,
-`r.group('/prefix', fn (mut g laravel.RouterGroup) {...})`,
-`r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)`,
-`r.fallback(handler)`. API routes in `routes/api.v` under `/api`; channel
-auth in `routes/channels.v`. Handlers: `fn (mut ctx laravel.Context) veb.Result`.
+**Routes** (`routes/web.v`): route files are `pub fn web(mut r &laravel.Router, cfg &laravel.Config)` — router and config arrive as parameters, never via `app.mut_router()`. Verbs: `r.get/post/put/patch/delete(path, handler)`, named variants `r.get_named(path, handler, 'name')` (+ `put/post/patch/delete_named`), `r.group('/prefix', fn (mut g laravel.RouterGroup) {...})`, `r.fallback(laravel.not_found_handler)`. URL generation: `r.url_for('tasks.show', {'id': '7'})`. API routes in `routes/api.v` under `/api`; channel auth in `routes/channels.v`. Handlers: `fn (mut ctx laravel.Context) veb.Result` (compile-time checked at the route line).
 
-**Handlers vs controllers**: `handlers/` holds plain functions
-(`pub fn show(mut ctx laravel.Context) veb.Result`); `app/controllers/` holds
-structs with methods. Both are supported; prefer `handlers/` for new
-resource endpoints, controllers when shared state/behavior helps.
+**Handlers vs controllers**: both are plain functions — `handlers/` holds page-level functions (`pub fn show(mut ctx laravel.Context) veb.Result`); `app/controllers/` holds per-resource verbs (`tasks_index`, `tasks_show`, `tasks_store`, ...). No controller structs, no instantiation in route files.
 
 **Models** (`app/models/`): plain structs with `@[table: 'x']` and field
 attributes. Query via `app.make[laravel.ORM]()` (`all[T]`, `find[T]`,

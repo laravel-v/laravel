@@ -11,9 +11,11 @@ import bootstrap
 // }
 // ```
 //
-// All wiring lives in `bootstrap.options()` (routes, providers, commands).
-// `laravel.run` serves HTTP by default and dispatches `v run . <command>`
-// to the matching console command from `commands/`.
+// V 0.5.2 cannot store cross-module route functions as values, so the boot
+// is spelled in two explicit steps instead of one nested call: `boot`
+// composes providers, config, route files (direct calls), and core routes;
+// `run` dispatches the console command or serves HTTP.
 fn main() {
-	laravel.run(bootstrap.options())
+	mut app := bootstrap.boot()
+	laravel.run(app, bootstrap.options())
 }

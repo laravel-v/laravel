@@ -24,7 +24,7 @@ jobs:
         run: |
           rm -rf "$HOME/.vmodules/laravel"
           git clone https://github.com/laravel-v/framework "$HOME/.vmodules/laravel"
-          git -C "$HOME/.vmodules/laravel" checkout v0.1.1
+          git -C "$HOME/.vmodules/laravel" checkout v0.3.1
       - name: Format check
         run: v fmt -l .
       - name: Vet

@@ -32,18 +32,17 @@ v run . migrate
 ## 3. Routes (5 min)
 
 ```v
-pub fn web(app &laravel.Application) {
-    mut r := app.mut_router()
-    r.get('/posts', controllers.PostController{}.index)
-    r.get('/posts/:id', controllers.PostController{}.show)
-    r.post('/posts', controllers.PostController{}.store)
+pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+    r.get_named('/posts', controllers.posts_index, 'posts.index')
+    r.get_named('/posts/:id', controllers.posts_show, 'posts.show')
+    r.post('/posts', controllers.posts_store)
 }
 ```
 
 ## 4. Controller + Validation (10 min)
 
 ```v
-pub fn (c PostController) store(mut ctx laravel.Context) veb.Result {
+pub fn posts_store(mut ctx laravel.Context) veb.Result {
     validator := ctx.app.make[laravel.Validator]()
     data := validator.validate({
         'title': ctx.req.data

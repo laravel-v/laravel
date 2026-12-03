@@ -56,7 +56,7 @@ pub fn (p AppServiceProvider) boot(mut app laravel.Application) {
 }
 ```
 
-Register providers in order in `bootstrap/app.v`. `boot()` is called on each provider after all `register()` calls.
+Register providers in order in `bootstrap/app.v` via `laravel.Options{ providers: [...] }`. `boot()` is called on each provider after all `register()` calls; route files then receive the router (`mut r &Router`) and config — see [Routing](routing.md).
 
 ## Facades
 

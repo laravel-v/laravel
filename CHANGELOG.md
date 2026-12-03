@@ -2,8 +2,22 @@
 
 ## Unreleased
 
-- Laravel Go alignment: `laravel.run(bootstrap.options())` entry point with
-  `Routes{web, api, channels, health}` (`laravel/options.v`); `main.v` is thin.
+- Routing refactor (Laravel Go clarity, V-correct mechanics): route files are
+  `pub fn web(mut r &laravel.Router, cfg &laravel.Config)` — router and config
+  injected, no `app.mut_router()` in route files (`&Router`, not a value copy,
+  because appends must propagate). Handlers are plain functions
+  (`controllers.tasks_index`, ...); no controller structs or instantiation.
+  Named routes via `r.get_named(...)` (+ put/post/patch/delete) with
+  `r.url_for(name, params)`; declarative `r.fallback(laravel.not_found_handler)`
+  with no `veb` import in route files. Composition is `laravel.base_app()` +
+  direct route calls + `laravel.register_core()`, shared by `boot()`,
+  console boot, and `laravel.run(app, opts)`. Route functions are never
+  stored as values: stock V 0.5.2 miscompiles stored cross-module
+  `fn (mut &Router, ...)` (runtime crash; direct calls are fine). Requires
+  framework v0.3.1 (v0.2.0's stored-`RouteSet` and v0.3.0's `mut`-on-`&`
+  parameter both crash at runtime on stock 0.5.2 — do not use).
+- Laravel Go alignment: `laravel.run()` entry point with explicit `Options`
+  (`laravel/options.v`); `main.v` boots then runs.
 - Router: `resource()` CRUD registration and `fallback()` handler.
 - App layout: `handlers/`, `jobs/`, `events/`, `listeners/`, `commands/`,
   `services/`, `database/{migrations,seeders,factories}`,

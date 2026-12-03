@@ -43,7 +43,7 @@ Unknown middleware names are skipped silently, so typo-check names in tests via 
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
 })
 ```
 

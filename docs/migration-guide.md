@@ -31,12 +31,12 @@ There are no static facades. Handlers receive `ctx.app`; providers and commands 
 
 ## Routing
 
-Same verbs and groups, V closures or controller methods as handlers:
+Same verbs and groups; handlers are plain functions, never struct instances:
 
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
 })
 ```
 

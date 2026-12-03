@@ -12,12 +12,16 @@ refresh := auth.issue_refresh_token('amina')
 
 ## 2. Protect Routes
 
+Middleware is registered once in a provider's `boot()` (see
+[Middleware](middleware.md)); route files only apply it by name:
+
 ```v
-mut r := app.mut_router()
-r.register_middleware('auth', auth_middleware)
+r.group('/api', fn (mut g laravel.RouterGroup) {
+
+```v
 r.group('/api', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
 })
 ```
 
