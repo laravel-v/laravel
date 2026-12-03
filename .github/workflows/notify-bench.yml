@@ -1,0 +1,19 @@
+name: Notify bench
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  dispatch:
+    # Needs a BENCH_DISPATCH_TOKEN secret (PAT with repo access to
+    # laravel-v/laravel-rust-bench). Skipped silently when unset.
+    if: ${{ secrets.BENCH_DISPATCH_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          gh api repos/laravel-v/laravel-rust-bench/dispatches
+          -f event_type=laravel
+          -f client_payload[sha]=${{ github.sha }}
+        env:
+          GH_TOKEN: ${{ secrets.BENCH_DISPATCH_TOKEN }}

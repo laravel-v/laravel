@@ -37,12 +37,9 @@ Docs site: `v run tools/gen_docs.v` → `site/*.html`
 
 ## Performance
 
-| Framework | Requests/sec | Duration | RAM (MB) |
-| --------- | -----------: | -------: | -------: |
-| Laravel V (`-prod -d new_veb`) | 9862.77 | 2.03 s | 28.29 |
-| Laravel Rust (release) | 8208.22 | 2.44 s | 19.13 |
+Tracked continuously in [laravel-v/laravel-rust-bench](https://github.com/laravel-v/laravel-rust-bench) — CI re-runs `GET /` (20k requests, concurrency 200) against the latest `main` on every push and publishes requests/sec, duration, and RAM there.
 
-`GET /` returning `Home`, 20k requests, concurrency 200. Re-run `v run benchmarks/bench.v` per change.
+To measure locally: start the V app (`v run .`, port 8080) and the Rust bench server (port 8000), then run `v run benchmarks/bench.v`.
 
 ## Project Structure
 
