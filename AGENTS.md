@@ -102,7 +102,7 @@ back container state.
 - `v fmt` on newer toolchains re-sorts attributes; CI uses 0.5.2 output.
   Keep edits formatted with the pinned toolchain when possible.
 - `resources/` output created by tests is git-ignored; never commit it.
-- Benchmark numbers live in `laravel-v/laravel-rust-bench`, not in READMEs.
+- Benchmark numbers live in `laravel-v/laravel-go-bench`, not in READMEs.
 
 ## Skills
 

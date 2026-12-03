@@ -37,9 +37,9 @@ Docs site: `v run tools/gen_docs.v` → `site/*.html`
 
 ## Performance
 
-Tracked continuously in [laravel-v/laravel-rust-bench](https://github.com/laravel-v/laravel-rust-bench) — CI re-runs `GET /` (20k requests, concurrency 200) against the latest `main` on every push and publishes requests/sec, duration, and RAM there.
+Tracked continuously in [laravel-v/laravel-go-bench](https://github.com/laravel-v/laravel-go-bench) — CI re-runs `GET /` (20k requests, concurrency 200) against the latest `main` on every push and publishes requests/sec, duration, and RAM there. The Go side runs the official [Laravel Go](https://github.com/laravel/go) framework (`go.laravel.com`); methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026) (same route, same load, same machine).
 
-To measure locally: start the V app (`v run .`, port 8080) and the Rust bench server (port 8000), then run `v run benchmarks/bench.v`.
+To measure locally: start the V app (`v run .`, port 8080) and the Laravel Go bench server (`PORT=8000 go run ./benchmarks/go-server`), then run `v run benchmarks/bench.v`.
 
 ## Project Structure
 

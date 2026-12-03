@@ -20,7 +20,7 @@ current: update this file with every change that moves a row.
 | Feature tests through real routes | `test_request` (no listener) | `tests/feature/` |
 | Inertia pages in `resources/js/pages` | Same | `resources/js/pages/Welcome.tsx` |
 | `AGENTS.md`, `CLAUDE.md`, `.agents/skills/` | Same | repo root, `.agents/skills/` |
-| Benchmarks in CI | `bench.yml` + `benchmarks/suite.v` | bench repo, `benchmarks/` |
+| Benchmarks in CI | `bench.yml` + `benchmarks/suite.v` | `laravel-go-bench`, `benchmarks/` |
 
 ## Deliberately Adapted (V Constraints)
 

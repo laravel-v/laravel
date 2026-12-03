@@ -8,6 +8,9 @@ import (
 	"time"
 )
 
+// bench.go is the Go twin of bench.v: same load the bench CI uses —
+// Laravel V on :8080 vs the Laravel Go bench server on :8000,
+// GET / with 20k requests at concurrency 200.
 func run(url string, n int, c int) {
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, c)
@@ -32,6 +35,6 @@ func run(url string, n int, c int) {
 }
 
 func main() {
-	run("http://127.0.0.1:8080/tasks", 5000, 100)
-	run("http://127.0.0.1:8000/tasks", 5000, 100)
+	run("http://127.0.0.1:8080/", 20000, 200)
+	run("http://127.0.0.1:8000/", 20000, 200)
 }
