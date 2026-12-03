@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - security</title><style>
+:root{--accent:#2563eb;--bg:#fff;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--code:#f3f4f6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
+header{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;background:#fff;z-index:10}
+header .brand{font-weight:700;font-size:20px;color:var(--accent);text-decoration:none}
+header .tag{margin-left:12px;color:var(--muted);font-size:14px}
+header .spacer{flex:1}
+header a{color:var(--muted);text-decoration:none;margin-left:20px}
+.layout{display:flex;max-width:1200px;margin:0 auto}
+nav{width:240px;padding:32px 24px;border-right:1px solid var(--border);position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+nav h4{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+nav a{display:block;padding:6px 0;color:var(--text);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--accent)}
+main{padding:32px 40px;flex:1;min-width:0}
+h1{font-size:32px;margin-top:0}
+h2{font-size:24px;margin-top:40px;padding-top:8px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin-top:28px}
+a{color:var(--accent)}
+pre{background:var(--code);padding:16px;border-radius:8px;overflow:auto}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:20px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
+th{background:#f9fafb}
+li{margin:4px 0}
+@media(max-width:800px){nav{display:none}main{padding:24px}}
+</style></head><body><header><a class="brand" href="index.html">Laravel V</a><span class="tag">Docs</span><span class="spacer"></span><a href="https://github.com/laravel-v/laravel">GitHub</a></header><div class="layout"><nav><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="api.html">api</a><a href="architecture.html">architecture</a><a href="benchmark.html">benchmark</a><a href="contributing.html">contributing</a><a href="database.html">database</a><a href="goals.html">goals</a><a href="installation.html">installation</a><a href="middleware.html">middleware</a><a href="production.html">production</a><a href="progress.html">progress</a><a href="roadmap.html">roadmap</a><a href="routing.html">routing</a><a href="security.html">security</a><a href="services.html">services</a><a href="testing.html">testing</a><h4>Reference</h4><a href="api.html">api</a></nav><main><h1>Security</h1>
+<br>
+<p>Laravel V keeps authentication explicit and avoids global state.</p>
+<br>
+<h2>Tokens</h2>
+<br>
+<p>`Auth` issues signed tokens with `issue_token`, verifies them with</p>
+<p>`verify_token`, and supports refresh tokens via `issue_refresh_token` and</p>
+<p>`refresh`. Empty users are rejected during verification.</p>
+<br>
+<h2>Passwords</h2>
+<br>
+<p>Passwords are hashed with bcrypt through `hash_password` and checked with</p>
+<p>`check_password`.</p>
+<br>
+<h2>Gates</h2>
+<br>
+<p>Define named policies and call them through `Gate`:</p>
+<br>
+<pre><code>
+gate.define('admin', fn (app &amp;laravel.Application, user string) bool {
+    return user == 'admin'
+})
+if gate.allows(app, 'admin', user) { ... }
+</code></pre>
+<br>
+<h2>Input safety</h2>
+<br>
+<p>Validation rules include required, length, email, numeric, and membership</p>
+<p>checks. Views and workflow identifiers reject path separators to prevent</p>
+<p>traversal, and OpenAPI output escapes JSON strings.</p>
+<br></main></div></body></html>
