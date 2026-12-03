@@ -1,16 +1,55 @@
 # Testing
 
-Run all tests:
+Run the suite with V's built-in tester. HTTP tests dispatch through the router — no network listener, no flakiness.
+
+## Running Tests
 
 ```sh
-v test tests/
+v test tests/            # full suite
+v test tests/http_test.v # one file
 ```
 
-Run a single test file:
+## HTTP Tests
 
-```sh
-v test tests/http_test.v
+`test_request(app, method, url, data)` builds a `veb` request and renders it through `App`:
+
+```v
+import laravel
+import bootstrap
+
+fn test_tasks_index() {
+    app := bootstrap.boot()
+    ctx := laravel.test_request(app, 'GET', '/tasks', '') or {
+        assert false, err.msg()
+        return
+    }
+    assert ctx.res.body == '[]'
+}
 ```
 
-HTTP tests use `veb.render_request` to dispatch requests without starting
-a network listener.
+Seed state first via the container:
+
+```v
+fn test_create_task() {
+    app := bootstrap.boot()
+    mut orm := app.make[laravel.ORM]()
+    orm.save[models.Task](models.Task{ title: 'Test' }) or { panic(err) }
+    assert orm.all[models.Task]().len == 1
+}
+```
+
+## What's Covered
+
+| File | Covers |
+| ---- | ------ |
+| `core_test.v` | Container, router, ORM |
+| `http_test.v` | Route dispatch via `test_request` |
+| `features_test.v` | Cache, validation, events, queues, auth, sessions |
+| `orm_test.v` | Models, migrations, multi-connection manager |
+| `mcp_test.v` | Artisan / MCP surface |
+| `comprehensive_test.v` | Every public service end-to-end |
+
+> [!TIP]
+> Bind `':memory:'` SQLite in tests for isolation. Each `bootstrap.boot()` creates a fresh ORM, so tests never leak rows.
+
+Next: [Database](database.md) · [Artisan CLI](artisan.md)

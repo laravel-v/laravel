@@ -1,36 +1,41 @@
 # Roadmap
 
-## Completed
+Where Laravel V is, and where it's going.
 
-- Service container and providers
-- Runtime router on `veb`
-- Route groups and middleware
-- SQLite ORM helpers
-- Validation, cache, events, and queues
-- Auth tokens, password hashing, sessions, and gates
-- Views, workflows, migrations, and OpenAPI helpers
-- CLI commands for migrate, seed, make, and queue work
-- Example task application
-- Tests and documentation
+## Philosophy
 
-## In progress
+Batteries-included but explicit: Laravel-style ergonomics, V-style safety, no globals. See [Introduction](index.md) for the full pitch.
 
-- Template and Inertia integration
-- Vite asset pipeline
+## Shipped
+
+- Service container and providers (`bind` / `make` / `has`)
+- Runtime router on `veb` (params, wildcards, groups, middleware)
+- SQLite ORM, multi-connection manager, migrations, rollback, seeds
+- Validation (`required|min|max|email|numeric|in`), cache, typed events
+- Queues (in-memory + Redis / SQS API surfaces), sessions, workflows
+- Auth tokens + refresh tokens, bcrypt hashing, session login, gates/policies
+- Views (`{{ key }}`), `asset()` / `mix()` / Vite helpers, Inertia responses, WebSockets
+- OpenAPI generation from routes
+- Artisan-style CLI + MCP tools (`migrate`, `seed`, `make:*`, `queue:work`, `route_list`, …)
+- Example task app, test suite, docs site
+
+## In Progress
+
+- Template and Inertia depth (layouts, partials)
+- Vite pipeline ergonomics
 - Durable workflow persistence improvements
-- WebSocket support
+- WebSocket coverage and examples
 
 ## Planned
 
-- Redis and SQS queue drivers
+- Durable Redis / SQS queue drivers
+- Richer auth and database tooling
+- Broader frontend integration
 
-## Completed (additional)
+## Non-Goals
 
-- JWT refresh and session authentication helpers
-- Migration rollback and seed runners
-- Multi-database connection manager
-- OpenAPI generation improvements
-- Policy and gate helpers
-- Broader HTTP test utilities
-- Asset helpers
-- Production deployment guide
+- Exact parity with every Laravel PHP feature
+- Compatibility with Laravel's PHP APIs
+- Bundling every possible third-party driver
+
+Have an itch? See [Contributing](contributing.md).

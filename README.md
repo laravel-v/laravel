@@ -1,33 +1,46 @@
 # Laravel V
 
-Laravel V is a Laravel-inspired web framework for the V programming language.
-It combines V's fast compilation, memory safety, and `veb` web server with
-Laravel-style routing, Eloquent-like ORM helpers, validation, caching, events,
-queues, authentication helpers, and a service container.
-
-## Create a project
+A Laravel-inspired web framework for the V programming language — familiar structure, explicit container, no globals.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+cd my-app && v run .
 ```
 
-Windows: install.ps1 provides the same scaffold from PowerShell.
-
-From a checkout: `v run . new my-app`.
-
-## Run
-
-```sh
-v run .
+```v
+// routes/web.v
+mut r := app.mut_router()
+r.get('/tasks', controllers.TaskController{}.index)
+r.post('/tasks', controllers.TaskController{}.store)
 ```
 
-The example application starts on `http://localhost:8080`.
+Open `http://localhost:8080`. Run tests with `v test tests/`.
 
-## Test
+## Documentation
 
-```sh
-v test tests/
-```
+Start with [Introduction](docs/index.md), then [Installation](docs/installation.md) and [Architecture](docs/architecture.md).
+
+| Section | Pages |
+| ------- | ----- |
+| Getting Started | [Installation](docs/installation.md) · [Directory Structure](docs/directory-structure.md) · [Deployment](docs/deployment.md) |
+| Architecture | [Architecture](docs/architecture.md) — lifecycle, container, providers, facades |
+| Basics | [Routing](docs/routing.md) · [Middleware](docs/middleware.md) · [Controllers](docs/controllers.md) · [Requests & Responses](docs/requests-responses.md) · [Views](docs/views.md) · [Validation](docs/validation.md) |
+| Digging Deeper | [Cache](docs/cache.md) · [Events](docs/events.md) · [Queues](docs/queues.md) · [Sessions](docs/sessions.md) · [Workflows](docs/workflows.md) · [Frontend](docs/frontend.md) · [OpenAPI](docs/openapi.md) |
+| Security | [Authentication](docs/authentication.md) · [Authorization](docs/authorization.md) |
+| Database | [Database](docs/database.md) · [Migrations](docs/migrations.md) |
+| Tools | [Testing](docs/testing.md) · [Artisan CLI](docs/artisan.md) · [API Reference](docs/api.md) · [Benchmarks](docs/benchmarks.md) |
+| Project | [Roadmap](docs/roadmap.md) · [Contributing](docs/contributing.md) |
+
+Docs site: `v run tools/gen_docs.v` → `site/*.html`
+
+## Performance
+
+| Framework | Requests/sec | Duration | RAM (MB) |
+| --------- | -----------: | -------: | -------: |
+| Laravel V (`-prod -d new_veb`) | 9862.77 | 2.03 s | 28.29 |
+| Laravel Rust (release) | 8208.22 | 2.44 s | 19.13 |
+
+`GET /` returning `Home`, 20k requests, concurrency 200. Re-run `v run benchmarks/bench.v` per change.
 
 ## Project Structure
 
@@ -35,50 +48,12 @@ v test tests/
 laravel-v/
   app/            Controllers, models, providers
   bootstrap/      Application bootstrap
-  docs/           Goals, progress, roadmap, and guides
+  docs/           Laravel-style guides + API reference
   laravel/        Framework core
   routes/         Route definitions
   tests/          V tests
-  main.v          Entry point
+  tools/          Docs site generator
+  main.v          Entry point + CLI
 ```
-
-## Documentation
-
-- [API reference](docs/api.md)
-- [Goals](docs/goals.md)
-- [Progress](docs/progress.md)
-- [Roadmap](docs/roadmap.md)
-- [Services](docs/services.md)
-- [Testing](docs/testing.md)
-- [Architecture](docs/architecture.md)
-- [Benchmarks](docs/benchmark.md)
-- [Production](docs/production.md)
 
 Repository: https://github.com/laravel-v/laravel
-Docs site: https://laravel-v.github.io/laravel/
-
-## Example Route
-
-```text
-mut r := app.mut_router()
-r.get('/tasks', controllers.TaskController{}.index)
-r.post('/tasks', controllers.TaskController{}.store)
-```
-
-## Performance
-
-Benchmark vs Laravel Rust (Windows 11, V 0.5.2, Rust release, localhost,
-`GET /` returning `Home`, 20000 requests, concurrency 200):
-
-| Framework | Requests/sec | Duration | RAM (MB) |
-|-----------|-------------:|---------:|---------:|
-| Laravel V (-prod -d new_veb) | 9862.77 | 2.03 s | 28.29 |
-| Laravel Rust (release) | 8208.22 | 2.44 s | 19.13 |
-
-Re-run `benchmarks/bench.v` on each commit to keep these numbers current.
-
-## Notes
-
-This implementation uses an in-memory SQLite database for the example app.
-The runtime router is built on top of `veb` using a catch-all route.
-```

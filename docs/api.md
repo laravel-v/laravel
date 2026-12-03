@@ -1,126 +1,253 @@
-# Laravel V API Reference
+# API Reference
 
-This reference covers every public API exposed by the `laravel` module and the
-example application. All types live in module `laravel` unless noted.
+Every public symbol in module `laravel`, plus the example application surface. For guides, start with [Architecture](architecture.md); this page is the lookup table.
 
-## Application & container
+## Application & Container
 
-- `new_application() &Application` — create an empty application.
-- `(app &Application) bind[T](service T)` — bind a service by type name.
-- `(app &Application) make[T]() T` — resolve a bound service; panics if missing.
-- `(app &Application) has[T]() bool` — check whether a service is bound.
-- `(app &Application) mut_router() &Router` — mutable router reference.
-- `(mut app Application) register_provider(p ServiceProvider)` — register a provider.
-- `(mut app Application) boot()` — boot all registered providers.
+```v
+app := laravel.new_application() &Application
+app.bind[T](service T)
+svc := app.make[T]() T        // panics when unbound: 'service not bound: ...'
+app.has[T]() bool
+mut r := app.mut_router() &Router
+mut app.register_provider(p ServiceProvider)
+mut app.boot()                // calls boot() on providers in order
+```
 
-`ServiceProvider` interface: `register(mut app Application)`, `boot(mut app Application)`.
+```v
+pub interface ServiceProvider {
+    register(mut app Application)
+    boot(mut app Application)
+}
+```
 
 ## Facades
 
-`app_router`, `app_orm`, `app_cache`, `app_validator`, `app_events`, `app_queue`,
-`app_auth` — resolve services from an `&Application` without globals.
+All take `&Application` — no globals:
+
+```v
+laravel.app_router(app) Router
+laravel.app_orm(app) ORM
+laravel.app_cache(app) Cache
+laravel.app_validator(app) Validator
+laravel.app_events(app) Events
+laravel.app_queue(app) Queue
+laravel.app_auth(app) Auth
+```
 
 ## Router
 
-- Types: `Route`, `Router`, `RouterGroup`, `HandlerFn`, `MiddlewareFn`.
-- `new_router(app &Application) Router`
-- `register_middleware(name string, mw MiddlewareFn)`
-- `use(names []string)` — global middleware for subsequent routes.
-- `get`, `post`, `put`, `patch`, `delete` on `Router` and `RouterGroup`.
-- `group(prefix string, cb fn (mut RouterGroup))` on both.
-- `add`, `add_with` — register arbitrary methods/paths.
-- `dispatch(mut ctx Context) veb.Result` — match and run a route.
-- `(r &Router) routes() []Route` — list registered routes.
-- `new_app(application &Application) App` — wrap an app for `veb`.
+```v
+pub type HandlerFn    = fn (mut Context) veb.Result
+pub type MiddlewareFn = fn (mut Context) (bool, veb.Result)
 
-`Context` embeds `veb.Context` and adds `app`, `user`, `params`;
-`param(name string) string` reads a route parameter.
+pub struct Route {
+pub:
+    method     string
+    path       string
+    middleware []string
+}
 
-## ORM
+mut r := laravel.new_router(app)
+r.register_middleware(name string, mw MiddlewareFn)
+r.use(names []string)                              // global middleware for later routes
+r.get(path, handler) / r.post / r.put / r.patch / r.delete
+r.add(method, path, handler, middleware []string)
+r.add_with(method, full_path, handler, middleware []string)
+r.group(prefix string, cb fn (mut RouterGroup))
+r.dispatch(mut ctx Context) veb.Result
+r.routes() []Route
+```
 
-- `new_orm(path string) !ORM`
-- `exec_raw(sql_stmt string) !`
-- `create_table[T]() !`
-- `save[T](item T) !`
-- `all[T]() []T`
-- `find[T](id int) !T`
+`RouterGroup`: `get / post / put / patch / delete`, `middleware(name)`, nested `group()`.
 
-## Cache
+```v
+pub struct Context {
+    veb.Context
+pub mut:
+    app    &Application
+    user   string
+    params map[string]string
+}
+ctx.param(name string) string
+laravel.new_app(app &Application) App  // veb wrapper; catch-all → dispatch
+```
 
-- `new_cache() Cache`
-- `put(key, value string, seconds int)` — `seconds <= 0` means no expiry.
-- `get[T](key string) ?T` — supports `string`, `int`, `bool`, `f64`.
-- `forget(key string)`, `flush()`, `has(key string) bool`, `keys() []string`.
+## ORM & Database
 
-## Validation
+```v
+mut orm := laravel.new_orm(path string)! ORM  // ':memory:' or file path
+orm.exec_raw(sql string)!
+orm.create_table[T]()!
+orm.save[T](item T)!
+orm.all[T]() []T
+orm.find[T](id int)! T                        // error 'orm: record not found'
 
-`new_validator()`, `validate(data, rules map[string]string) !map[string]string`.
-Rules: `required`, `min:n`, `max:n`, `email`, `numeric`, `in:a,b,c`.
+mut db := laravel.new_database() Database
+mut db.add(name string, orm ORM)
+db.connection(name string)? ORM
+db.has(name string) bool
+```
 
-## Events
-
-`new_events()`, `listen[T](handler fn (&Application, T))`,
-`dispatch[T](app &Application, event T)`.
-
-## Queues
-
-`Queue` (`new_queue`, `push`, `work`) with `Job` interface
-`handle(mut app Application)`. `RedisQueue` and `SQSQueue` provide compatible
-API surfaces for queue drivers.
-
-## Auth
-
-- `new_auth()`
-- `issue_token(user)`, `verify_token(token) ?string`, `check_token(token) bool`,
-  `user_from_token(token) ?string`
-- `issue_refresh_token`, `verify_refresh_token`, `refresh`
-- `hash_password`, `check_password`
-- `login(mut session, user)`, `logout(mut session)`, `user(session) ?string`
-- `Gate`: `new_gate`, `define`, `policy`, `allows`, `deny`, `authorize`.
-
-## Sessions
-
-`new_session`, `put`, `get`, `forget`, `has`, `all`, `flush`.
-
-## Views & assets
-
-- `new_view()`, `render(name, data) string` — `{{ key }}` templates.
-- `asset(path)`, `mix(manifest, asset)`, `vite_asset`, `vite_scripts`, `vite_hot`,
-  `vite_dev`.
-
-## Workflows
-
-`new_workflow(id)`, `set`, `get`, `has`, `keys`, `delete`, `exists`, `reset`,
-`save`, `load`.
+Models use `table` + `primary; sql: serial` tags — see [Database](database.md).
 
 ## Migrations
 
-`run_migrations(mut orm, dir)`, `run_rollback(mut orm, dir)`,
-`run_seeds(mut orm, dir)`.
+```v
+laravel.run_migrations(mut orm ORM, dir string)!
+laravel.run_rollback(mut orm ORM, dir string)!  // *.down.sql, reverse order
+laravel.run_seeds(mut orm ORM, dir string)!     // same runner, seeds dir
+```
 
-## OpenAPI
+## Validation
 
-`openapi_json(title string, routes []Route) string`.
+```v
+v := laravel.new_validator() Validator
+v.validate(data map[string]string, rules map[string]string)! map[string]string
+// rules: required | min:n | max:n | email | numeric | in:a,b,c
+```
+
+## Cache
+
+```v
+mut c := laravel.new_cache() Cache
+mut c.put(key, value string, seconds int)  // seconds <= 0 → no expiry
+c.get[T](key)? T                           // string | int | bool | f64
+c.has(key string) bool
+mut c.forget(key string)
+mut c.flush()
+c.keys() []string
+```
+
+## Events
+
+```v
+mut e := laravel.new_events() Events
+mut e.listen[T](handler fn (&Application, T))
+e.dispatch[T](app &Application, event T)
+```
+
+## Queues
+
+```v
+pub interface Job { handle(mut app Application) }
+
+mut q := laravel.new_queue() Queue
+mut q.push(job Job)
+mut q.work(mut app Application)  // runs all jobs, then clears
+
+rq := laravel.new_redis_queue() RedisQueue  // host, port, connect()!, is_connected()
+sq := laravel.new_sqs_queue() SQSQueue      // region, queue_url
+```
+
+## Auth, Sessions & Gates
+
+```v
+a := laravel.new_auth() Auth
+a.issue_token(user string) string
+a.verify_token(token string)? string
+a.check_token(token string) bool
+a.user_from_token(token string)? string
+a.issue_refresh_token(user string) string   // 'refresh.' + token
+a.verify_refresh_token(token string)? string
+a.refresh(refresh_token string)? string
+a.hash_password(password string)! string    // bcrypt
+a.check_password(password, hash string) bool
+a.login(mut session Session, user string)
+a.logout(mut session Session)
+a.user(session Session)? string
+
+mut s := laravel.new_session() Session
+mut s.put(key, value string)
+s.get(key string)? string
+mut s.forget(key string)
+s.has(key string) bool
+s.all() map[string]string
+mut s.flush()
+
+mut g := laravel.new_gate() Gate
+mut g.define(name string, policy fn (&Application, string) bool)
+mut g.policy(name string, cb fn (&Application, string) bool)  // alias
+g.allows(app &Application, name, user string) bool
+g.deny(app &Application, name, user string) bool
+g.authorize(app &Application, name, user string)!              // error when denied
+```
+
+## Views & Assets
+
+```v
+v := laravel.new_view() View
+v.render(name string, data map[string]string) string  // resources/views/<name>
+
+laravel.asset(path string) string
+laravel.mix(manifest_path, asset string) string
+laravel.vite_asset(entry string) string
+laravel.vite_scripts(entry string) string
+laravel.vite_hot() string
+laravel.vite_dev(entry string) string
+```
 
 ## Inertia
 
-`InertiaPage`, `inertia_response(mut ctx, component, props, url)`.
+```v
+pub struct InertiaPage {
+pub:
+    component string
+    props     map[string]string
+    url       string
+    version   string  // '1'
+}
+laravel.inertia_response(mut ctx Context, component string, props map[string]string, url string) veb.Result
+```
 
-## Database manager
+## Workflows
 
-`new_database()`, `(mut db) add(name, orm)`, `connection(name) ?ORM`, `has(name)`.
+```v
+mut w := laravel.new_workflow(id string) Workflow  // unsafe ids → 'invalid'
+mut w.set(key, value string)   // persists
+w.get(key string)? string
+w.has(key string) bool
+w.keys() []string
+mut w.delete(key string)       // persists
+w.exists() bool
+mut w.reset()                  // persists empty state
+mut w.save()
+mut w.load()
+```
+
+## OpenAPI
+
+```v
+laravel.openapi_json(title string, routes []Route) string
+```
 
 ## WebSockets
 
-`new_websocket_server(port, route)`, `on_connect`, `on_message`, `on_close`,
-`set_ping_interval`, `get_ping_interval`, `listen`.
+```v
+mut ws := laravel.new_websocket_server(port int, route string) WebSocketServer
+mut ws.on_connect(cb fn (mut websocket.ServerClient)! bool)!
+ws.on_message(cb fn (mut websocket.Client, &websocket.Message)!)
+ws.on_close(cb fn (mut websocket.Client, int, string)!)
+mut ws.set_ping_interval(seconds int)
+ws.get_ping_interval() int
+mut ws.listen()!
+```
 
 ## Testing
 
-`test_request(app, method, url, data) !&veb.Context` — dispatch without a listener.
+```v
+laravel.test_request(app &Application, method, url, data string)!&veb.Context
+```
 
-## Artisan MCP
+## Example Application
 
-Run `v run . mcp`. Tools include `migrate`, `seed`, `make_controller`,
-`make_model`, `queue_work`, `route_list`, `app_info`, `model_list`,
-`controller_list`, `view_list`, `workflow_list`, `queue_status`.
+| Symbol | Description |
+| ------ | ----------- |
+| `bootstrap.boot() &Application` | Create app, register provider, boot, register routes |
+| `bootstrap.migrate()` | Create `tasks` table + print `migrated` |
+| `bootstrap.seed()` | Insert sample task + print `seeded` |
+| `routes.web(app)` | `/`, `/tasks` (GET/POST), `/admin/*` group |
+| `controllers.TaskController{}.index / .store` | List as JSON / validate + save |
+| `models.Task{ id, title, completed, user_id }` | `@[table: 'tasks']`, `is_pending()` helper |
+
+Next: [Introduction](index.md) · [Testing](testing.md) · [Artisan CLI](artisan.md)
