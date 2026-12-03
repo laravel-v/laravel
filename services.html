@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Laravel V - services</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto;padding:0 1em;color:#222}nav a{margin-right:1em}pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head><body><nav><a href="index.html">Home</a> | <a href="api.html">api</a> | <a href="architecture.html">architecture</a> | <a href="benchmark.html">benchmark</a> | <a href="contributing.html">contributing</a> | <a href="goals.html">goals</a> | <a href="production.html">production</a> | <a href="progress.html">progress</a> | <a href="roadmap.html">roadmap</a> | <a href="services.html">services</a></nav><h1>Services</h1>
+<br>
+<h2>ORM</h2>
+<br>
+<pre><code>
+mut orm := laravel.new_orm(':memory:') or { panic(err) }
+orm.create_table[models.Task]() or { panic(err) }
+orm.save[models.Task](task) or { panic(err) }
+tasks := orm.all[models.Task]()
+</code></pre>
+<br>
+<h2>Cache</h2>
+<br>
+<pre><code>
+mut cache := laravel.new_cache()
+cache.put('key', 'value', 60)
+value := cache.get[string]('key') or { '' }
+</code></pre>
+<br>
+<h2>Validation</h2>
+<br>
+<pre><code>
+validator := laravel.new_validator()
+data := validator.validate(input, rules) or { panic(err) }
+</code></pre>
+<br>
+<h2>Events</h2>
+<br>
+<pre><code>
+mut events := laravel.new_events()
+events.listen[string](handler)
+events.dispatch[string](app, 'shipped')
+</code></pre>
+<br>
+<h2>Queues</h2>
+<br>
+<pre><code>
+mut queue := laravel.new_queue()
+queue.push(job)
+queue.work(mut app)
+</code></pre>
+<br>
+<h2>Sessions</h2>
+<br>
+<pre><code>
+mut session := laravel.new_session()
+session.put('user', 'alice')
+value := session.get('user') or { '' }
+</code></pre>
+<br>
+<h2>Passwords</h2>
+<br>
+<pre><code>
+auth := laravel.new_auth()
+hash := auth.hash_password('secret') or { panic(err) }
+ok := auth.check_password('secret', hash)
+</code></pre>
+<br>
+<h2>Workflows</h2>
+<br>
+<pre><code>
+mut workflow := laravel.new_workflow('demo')
+workflow.set('status', 'done')
+workflow.load()
+</code></pre></body></html>

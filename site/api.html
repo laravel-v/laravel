@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Laravel V - api</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto;padding:0 1em;color:#222}nav a{margin-right:1em}pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head><body><nav><a href="index.html">Home</a> | <a href="api.html">api</a></nav><h1>Laravel V API Reference</h1>
+<br>
+<p>This reference covers every public API exposed by the `laravel` module and the</p>
+<p>example application. All types live in module `laravel` unless noted.</p>
+<br>
+<h2>Application &amp; container</h2>
+<br>
+<li>`new_application() &amp;Application` — create an empty application.</li>
+<li>`(app &amp;Application) bind[T](service T)` — bind a service by type name.</li>
+<li>`(app &amp;Application) make[T]() T` — resolve a bound service; panics if missing.</li>
+<li>`(app &amp;Application) has[T]() bool` — check whether a service is bound.</li>
+<li>`(app &amp;Application) mut_router() &amp;Router` — mutable router reference.</li>
+<li>`(mut app Application) register_provider(p ServiceProvider)` — register a provider.</li>
+<li>`(mut app Application) boot()` — boot all registered providers.</li>
+<br>
+<p>`ServiceProvider` interface: `register(mut app Application)`, `boot(mut app Application)`.</p>
+<br>
+<h2>Facades</h2>
+<br>
+<p>`app_router`, `app_orm`, `app_cache`, `app_validator`, `app_events`, `app_queue`,</p>
+<p>`app_auth` — resolve services from an `&amp;Application` without globals.</p>
+<br>
+<h2>Router</h2>
+<br>
+<li>Types: `Route`, `Router`, `RouterGroup`, `HandlerFn`, `MiddlewareFn`.</li>
+<li>`new_router(app &amp;Application) Router`</li>
+<li>`register_middleware(name string, mw MiddlewareFn)`</li>
+<li>`use(names []string)` — global middleware for subsequent routes.</li>
+<li>`get`, `post`, `put`, `patch`, `delete` on `Router` and `RouterGroup`.</li>
+<li>`group(prefix string, cb fn (mut RouterGroup))` on both.</li>
+<li>`add`, `add_with` — register arbitrary methods/paths.</li>
+<li>`dispatch(mut ctx Context) veb.Result` — match and run a route.</li>
+<li>`(r &amp;Router) routes() []Route` — list registered routes.</li>
+<li>`new_app(application &amp;Application) App` — wrap an app for `veb`.</li>
+<br>
+<p>`Context` embeds `veb.Context` and adds `app`, `user`, `params`;</p>
+<p>`param(name string) string` reads a route parameter.</p>
+<br>
+<h2>ORM</h2>
+<br>
+<li>`new_orm(path string) !ORM`</li>
+<li>`exec_raw(sql_stmt string) !`</li>
+<li>`create_table[T]() !`</li>
+<li>`save[T](item T) !`</li>
+<li>`all[T]() []T`</li>
+<li>`find[T](id int) !T`</li>
+<br>
+<h2>Cache</h2>
+<br>
+<li>`new_cache() Cache`</li>
+<li>`put(key, value string, seconds int)` — `seconds &lt;= 0` means no expiry.</li>
+<li>`get[T](key string) ?T` — supports `string`, `int`, `bool`, `f64`.</li>
+<li>`forget(key string)`, `flush()`, `has(key string) bool`, `keys() []string`.</li>
+<br>
+<h2>Validation</h2>
+<br>
+<p>`new_validator()`, `validate(data, rules map[string]string) !map[string]string`.</p>
+<p>Rules: `required`, `min:n`, `max:n`, `email`, `numeric`, `in:a,b,c`.</p>
+<br>
+<h2>Events</h2>
+<br>
+<p>`new_events()`, `listen[T](handler fn (&amp;Application, T))`,</p>
+<p>`dispatch[T](app &amp;Application, event T)`.</p>
+<br>
+<h2>Queues</h2>
+<br>
+<p>`Queue` (`new_queue`, `push`, `work`) with `Job` interface</p>
+<p>`handle(mut app Application)`. `RedisQueue` and `SQSQueue` provide compatible</p>
+<p>API surfaces for queue drivers.</p>
+<br>
+<h2>Auth</h2>
+<br>
+<li>`new_auth()`</li>
+<li>`issue_token(user)`, `verify_token(token) ?string`, `check_token(token) bool`,</li>
+<p>  `user_from_token(token) ?string`</p>
+<li>`issue_refresh_token`, `verify_refresh_token`, `refresh`</li>
+<li>`hash_password`, `check_password`</li>
+<li>`login(mut session, user)`, `logout(mut session)`, `user(session) ?string`</li>
+<li>`Gate`: `new_gate`, `define`, `policy`, `allows`, `deny`, `authorize`.</li>
+<br>
+<h2>Sessions</h2>
+<br>
+<p>`new_session`, `put`, `get`, `forget`, `has`, `all`, `flush`.</p>
+<br>
+<h2>Views &amp; assets</h2>
+<br>
+<li>`new_view()`, `render(name, data) string` — `{{ key }}` templates.</li>
+<li>`asset(path)`, `mix(manifest, asset)`, `vite_asset`, `vite_scripts`, `vite_hot`,</li>
+<p>  `vite_dev`.</p>
+<br>
+<h2>Workflows</h2>
+<br>
+<p>`new_workflow(id)`, `set`, `get`, `has`, `keys`, `delete`, `exists`, `reset`,</p>
+<p>`save`, `load`.</p>
+<br>
+<h2>Migrations</h2>
+<br>
+<p>`run_migrations(mut orm, dir)`, `run_rollback(mut orm, dir)`,</p>
+<p>`run_seeds(mut orm, dir)`.</p>
+<br>
+<h2>OpenAPI</h2>
+<br>
+<p>`openapi_json(title string, routes []Route) string`.</p>
+<br>
+<h2>Inertia</h2>
+<br>
+<p>`InertiaPage`, `inertia_response(mut ctx, component, props, url)`.</p>
+<br>
+<h2>Database manager</h2>
+<br>
+<p>`new_database()`, `(mut db) add(name, orm)`, `connection(name) ?ORM`, `has(name)`.</p>
+<br>
+<h2>WebSockets</h2>
+<br>
+<p>`new_websocket_server(port, route)`, `on_connect`, `on_message`, `on_close`,</p>
+<p>`set_ping_interval`, `get_ping_interval`, `listen`.</p>
+<br>
+<h2>Testing</h2>
+<br>
+<p>`test_request(app, method, url, data) !&amp;veb.Context` — dispatch without a listener.</p>
+<br>
+<h2>Artisan MCP</h2>
+<br>
+<p>Run `v run . mcp`. Tools include `migrate`, `seed`, `make_controller`,</p>
+<p>`make_model`, `queue_work`, `route_list`, `app_info`, `model_list`,</p>
+<p>`controller_list`, `view_list`, `workflow_list`, `queue_status`.</p>
+<br></body></html>

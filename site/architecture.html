@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Laravel V - architecture</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto;padding:0 1em;color:#222}nav a{margin-right:1em}pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head><body><nav><a href="index.html">Home</a> | <a href="api.html">api</a> | <a href="architecture.html">architecture</a></nav><h1>Laravel V Architecture</h1>
+<br>
+<h2>Layers</h2>
+<br>
+<p>1. Application and service container</p>
+<p>2. HTTP runtime router on top of `veb`</p>
+<p>3. Core services: ORM, cache, validation, events, queues, auth</p>
+<p>4. Service providers</p>
+<p>5. Example application code</p>
+<br>
+<h2>Request lifecycle</h2>
+<br>
+<p>1. `main.v` calls `bootstrap.boot()`.</p>
+<p>2. `bootstrap.boot()` creates an `Application`, registers</p>
+<p>   `AppServiceProvider`, boots providers, and registers routes.</p>
+<p>3. `laravel.new_app(app)` wraps the application in a `veb` app.</p>
+<p>4. The catch-all route dispatches every request to `Router.dispatch`.</p>
+<p>5. `Router.dispatch` runs middleware and the matching handler.</p>
+<br>
+<h2>Service container</h2>
+<br>
+<p>Services are stored by type name. Use:</p>
+<br>
+<pre><code>
+app.bind[laravel.Cache](laravel.new_cache())
+cache := app.make[laravel.Cache]()
+</code></pre>
+<br>
+<h2>Routing</h2>
+<br>
+<p>Routes are registered against a mutable router:</p>
+<br>
+<pre><code>
+mut r := app.mut_router()
+r.get('/tasks', controllers.TaskController{}.index)
+r.post('/tasks', controllers.TaskController{}.store)
+</code></pre>
+<br>
+<p>Route groups support prefixes and middleware:</p>
+<br>
+<pre><code>
+r.group('/admin', fn (mut g laravel.RouterGroup) {
+    g.middleware('auth')
+    g.get('/tasks', controllers.TaskController{}.index)
+})
+</code></pre></body></html>

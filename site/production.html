@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Laravel V - production</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto;padding:0 1em;color:#222}nav a{margin-right:1em}pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head><body><nav><a href="index.html">Home</a> | <a href="api.html">api</a> | <a href="architecture.html">architecture</a> | <a href="benchmark.html">benchmark</a> | <a href="contributing.html">contributing</a> | <a href="goals.html">goals</a> | <a href="production.html">production</a></nav><h1>Production Deployment</h1>
+<br>
+<p>1. Build with `v -prod .`.</p>
+<p>2. Run database migrations with `v run . migrate`.</p>
+<p>3. Seed initial data with `v run . seed`.</p>
+<p>4. Start workers with `v run . queue:work`.</p>
+<p>5. Serve behind a reverse proxy (nginx/Caddy) with TLS.</p>
+<p>6. Set a durable SQLite path or migrate to a production database.</p>
+<p>7. Monitor logs and use `VJOBS` appropriate for the host.</p></body></html>

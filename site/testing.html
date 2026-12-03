@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Laravel V - testing</title><style>body{font:16px system-ui;max-width:900px;margin:2em auto;padding:0 1em;color:#222}nav a{margin-right:1em}pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head><body><nav><a href="index.html">Home</a> | <a href="api.html">api</a> | <a href="architecture.html">architecture</a> | <a href="benchmark.html">benchmark</a> | <a href="contributing.html">contributing</a> | <a href="goals.html">goals</a> | <a href="production.html">production</a> | <a href="progress.html">progress</a> | <a href="roadmap.html">roadmap</a> | <a href="services.html">services</a> | <a href="testing.html">testing</a></nav><h1>Testing</h1>
+<br>
+<p>Run all tests:</p>
+<br>
+<pre><code>
+v test tests/
+</code></pre>
+<br>
+<p>Run a single test file:</p>
+<br>
+<pre><code>
+v test tests/http_test.v
+</code></pre>
+<br>
+<p>HTTP tests use `veb.render_request` to dispatch requests without starting</p>
+<p>a network listener.</p></body></html>
