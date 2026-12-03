@@ -59,13 +59,13 @@ mut app.boot()                // calls boot() on providers in order</code></pre>
 }</code></pre>
 <h2>Facades</h2>
 <p>All take <code>&amp;Application</code> — no globals:</p>
-<pre data-lang="v"><code>laravel.app_router(app) Router
-laravel.app_orm(app) ORM
-laravel.app_cache(app) Cache
-laravel.app_validator(app) Validator
-laravel.app_events(app) Events
-laravel.app_queue(app) Queue
-laravel.app_auth(app) Auth</code></pre>
+<pre data-lang="v"><code>laravel.app_router(app) &amp;Router
+laravel.app_orm(app) &amp;ORM
+laravel.app_cache(app) &amp;Cache
+laravel.app_validator(app) &amp;Validator
+laravel.app_events(app) &amp;Events
+laravel.app_queue(app) &amp;Queue
+laravel.app_auth(app) &amp;Auth</code></pre>
 <h2>Router</h2>
 <pre data-lang="v"><code>pub type HandlerFn    = fn (mut Context) veb.Result
 pub type MiddlewareFn = fn (mut Context) (bool, veb.Result)
@@ -208,9 +208,10 @@ mut ws.set_ping_interval(seconds int)
 ws.get_ping_interval() int
 mut ws.listen()!</code></pre>
 <h2>Testing</h2>
-<pre data-lang="v"><code>laravel.test_request(app &amp;Application, method, url, data string)!&amp;veb.Context
-laravel.assert_status(ctx &amp;veb.Context, expected int)
-laravel.assert_see(ctx &amp;veb.Context, substr string)
+<pre data-lang="v"><code>laravel.test_request(app &amp;Application, method, url, data string)!&amp;Context
+laravel.test_request_with_headers(app &amp;Application, method, url, data string, headers map[string]string)!&amp;Context
+laravel.assert_status(ctx &amp;Context, expected int)
+laravel.assert_see(ctx &amp;Context, substr string)
 laravel.assert_json_field(body, field, expected string)
 laravel.mock_service[T](mut app Application, service T)
 laravel.new_snapshot(dir string) Snapshot
