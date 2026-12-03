@@ -56,8 +56,8 @@ Benchmark vs Laravel Rust (Windows 11, V 0.5.2, Rust release, localhost,
 
 | Framework | Requests/sec | Duration | RAM (MB) |
 |-----------|-------------:|---------:|---------:|
-| Laravel V (-prod -d new_veb) | 10761.84 | 1.86 s | 20.10 |
-| Laravel Rust (release) | 9917.01 | 2.02 s | 19.88 |
+| Laravel V (-prod -d new_veb) | 9862.77 | 2.03 s | 28.29 |
+| Laravel Rust (release) | 8208.22 | 2.44 s | 19.13 |
 
 Re-run `benchmarks/bench.v` on each commit to keep these numbers current.
 
