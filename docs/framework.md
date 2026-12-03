@@ -1,0 +1,37 @@
+# Framework Dependency
+
+The reusable `laravel` module lives in
+[`laravel-v/framework`](https://github.com/laravel-v/framework) (analogous to
+Laravel Go's `go.laravel.com`). This repo — the application skeleton — holds
+no framework code: `main.v`, `bootstrap/`, `routes/`, `app/`, `commands/`,
+handlers, jobs, listeners, events, services, `database/`, `resources/`,
+`tests/`, `benchmarks/`, `tools/`, docs.
+
+V resolves `import laravel` from `~/.vmodules/laravel` (this toolchain does
+not search `./.vmodules`). Install and pin a version next to the checkout:
+
+```sh
+mkdir -p ~/.vmodules
+git clone https://github.com/laravel-v/framework ~/.vmodules/laravel
+git -C ~/.vmodules/laravel checkout v0.1.1
+```
+
+CI does exactly this on every run (see `.github/workflows/ci.yml`).
+
+## Versioning
+
+- Framework tags are `vX.Y.Z` (`v0.1.1` now). The skeleton pins the tag in
+  CI; bump the pin when adopting a new framework release.
+- Framework changes must keep the skeleton green: run the skeleton loop
+  (`v -check`, `v vet`, `v test tests/`, `v -prod` build + boot smoke) against
+  the framework commit before tagging.
+- Breaking framework changes bump the minor version and are listed in the
+  skeleton `CHANGELOG.md` under Unreleased with the new pin.
+
+## What lives where
+
+| Concern | Repo |
+| ------- | ---- |
+| Container, router, HTTP kernel, options, config, events, testing, views, ORM, validation, cache, session, auth, queue, workflows, mail, notifications, filesystem, broadcasting, inertia, scheduler | `laravel-v/framework` |
+| App wiring, routes, handlers, models, jobs, listeners, commands, seeders, tests, docs, benchmarks | `laravel-v/laravel` (this repo) |
+| Head-to-head load benchmarks | bench repo (see `docs/benchmarks.md`) |

@@ -48,6 +48,7 @@ pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
 | [Testing](testing.md) | `test_request()` dispatch without a network listener |
 | [Artisan CLI](artisan.md) | `migrate`, `seed`, `make:*`, `queue:work`, MCP tools |
 | [Frontend](frontend.md) | Views, `asset()` / `mix()` / Vite helpers, Inertia, WebSockets |
+| [Framework](framework.md) | The reusable `laravel` module (`laravel-v/framework`): install, pin, versioning |
 
 ## Next Steps
 
