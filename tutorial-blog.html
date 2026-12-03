@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - Blog in 30 Min</title><style>
+:root{--red:#ff2d20;--red-dark:#c81f14;--bg:#fff;--text:#1a1a1a;--muted:#6b7280;--border:#e5e7eb;--code-bg:#0f172a;--code-fg:#e2e8f0;--inline:#f1f5f9;--note:#eff6ff;--note-b:#3b82f6;--tip:#f0fdf4;--tip-b:#22c55e;--warn:#fef2f2;--warn-b:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
+header{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:10}
+header .brand{font-weight:800;font-size:20px;color:var(--red);text-decoration:none;letter-spacing:-.02em}
+header .brand span{color:var(--text);font-weight:600}
+header .tag{margin-left:10px;color:#fff;background:var(--red);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+header .spacer{flex:1}
+header a.nav{color:var(--muted);text-decoration:none;margin-left:20px;font-size:14px;font-weight:500}
+header a.nav:hover{color:var(--text)}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav{width:260px;flex-shrink:0;padding:28px 20px;border-right:1px solid var(--border);position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+nav h4{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:22px 0 8px}
+nav h4:first-child{margin-top:0}
+nav a{display:block;padding:5px 10px;color:#374151;text-decoration:none;font-size:14px;border-radius:6px}
+nav a:hover{background:#f9fafb;color:var(--red)}
+nav a.active{background:#fef2f2;color:var(--red);font-weight:600}
+main{padding:36px 48px;flex:1;min-width:0;max-width:860px}
+h1{font-size:34px;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:23px;margin:42px 0 12px;padding-top:16px;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+a{color:var(--red-dark)}
+p code,li code,td code,th code{background:var(--inline);padding:2px 6px;border-radius:6px;font-size:13px;color:#0f172a}
+pre{background:var(--code-bg);color:var(--code-fg);padding:18px;border-radius:12px;overflow:auto;position:relative;font-size:13.5px;line-height:1.6}
+pre::before{content:attr(data-lang);position:absolute;top:10px;right:14px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.5}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left}
+th{background:#f9fafb;font-weight:600}
+li{margin:5px 0}
+.callout{border-radius:10px;padding:12px 16px;margin:18px 0;font-size:14.5px;border:1px solid}
+.callout .callout-title{display:block;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.callout.note{background:var(--note);border-color:#bfdbfe}
+.callout.note .callout-title{color:var(--note-b)}
+.callout.tip{background:var(--tip);border-color:#bbf7d0}
+.callout.tip .callout-title{color:var(--tip-b)}
+.callout.warning{background:var(--warn);border-color:#fecaca}
+.callout.warning .callout-title{color:var(--warn-b)}
+blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color:var(--muted)}
+.next-links{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+@media(max-width:860px){nav{display:none}main{padding:24px 20px}}
+
+#docsearch{margin-left:16px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:200px}
+@media(max-width:860px){#docsearch{display:none}}
+</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks"><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="installation.html">Installation</a><a href="directory-structure.html">Directory Structure</a><a href="deployment.html">Deployment</a><a href="migration-guide.html">PHP → V Migration</a><h4>Architecture</h4><a href="architecture.html">Architecture</a><a href="packages.html">Packages</a><h4>Basics</h4><a href="routing.html">Routing</a><a href="middleware.html">Middleware</a><a href="controllers.html">Controllers</a><a href="requests-responses.html">Requests & Responses</a><a href="views.html">Views</a><a href="validation.html">Validation</a><h4>Digging Deeper</h4><a href="cache.html">Cache</a><a href="events.html">Events</a><a href="queues.html">Queues</a><a href="sessions.html">Sessions</a><a href="workflows.html">Workflows</a><a href="scheduling.html">Scheduling</a><a href="mail.html">Mail</a><a href="filesystem.html">Filesystem</a><a href="notifications.html">Notifications</a><a href="frontend.html">Frontend</a><a href="openapi.html">OpenAPI</a><h4>Security</h4><a href="authentication.html">Authentication</a><a href="authorization.html">Authorization</a><h4>Database</h4><a href="database.html">Database</a><a href="migrations.html">Migrations</a><h4>Tutorials</h4><a href="tutorial-blog.html" class="active">Blog in 30 Min</a><a href="tutorial-api-auth.html">API + Auth</a><a href="tutorial-queues.html">Jobs & Queues</a><a href="tutorial-testing.html">Testing Guide</a><h4>Tools</h4><a href="testing.html">Testing</a><a href="artisan.html">Artisan CLI</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="contributing.html">Contributing</a><a href="gap-analysis.html">Gap Analysis</a></div></nav><main><h1>Tutorial: Build a Blog in 30 Minutes</h1>
+<p>Routing, controllers, models, validation, and views — one feature at a time.</p>
+<h2>1. Scaffold (5 min)</h2>
+<pre data-lang="sh"><code>v run . new blog &amp;&amp; cd blog
+v run . make:controller Post
+v run . make:model Post
+v run . make:seeder Posts</code></pre>
+<h2>2. Model (5 min)</h2>
+<pre data-lang="v"><code>module models
+
+@[table: 'posts']
+pub struct Post {
+pub mut:
+    id    int    @[primary; sql: serial]
+    title string
+    body  string
+}</code></pre>
+<pre data-lang="sh"><code>v run . migrate</code></pre>
+<h2>3. Routes (5 min)</h2>
+<pre data-lang="v"><code>pub fn web(app &amp;laravel.Application) {
+    mut r := app.mut_router()
+    r.get('/posts', controllers.PostController{}.index)
+    r.get('/posts/:id', controllers.PostController{}.show)
+    r.post('/posts', controllers.PostController{}.store)
+}</code></pre>
+<h2>4. Controller + Validation (10 min)</h2>
+<pre data-lang="v"><code>pub fn (c PostController) store(mut ctx laravel.Context) veb.Result {
+    validator := ctx.app.make[laravel.Validator]()
+    data := validator.validate({
+        'title': ctx.req.data
+    }, {
+        'title': 'required|min:3|max:255'
+    }) or {
+        return ctx.text(err.msg())
+    }
+    mut orm := ctx.app.make[laravel.ORM]()
+    orm.save[models.Post](models.Post{ title: data['title'] or { '' } }) or {
+        return ctx.server_error(err.msg())
+    }
+    return ctx.text('created')
+}</code></pre>
+<h2>5. View (5 min)</h2>
+<p><code>resources/views/posts.html</code>:</p>
+<pre data-lang="html"><code>&lt;h1&gt;Posts&lt;/h1&gt;
+&lt;p&gt;{{ count }} published.&lt;/p&gt;</code></pre>
+<pre data-lang="v"><code>html := laravel.new_view().render('posts.html', {'count': '3'})</code></pre>
+<p>Verify: <code>v test tests/</code>, <code>v run . route:list</code>, open <code>http://localhost:8080/posts</code>.</p>
+<p>Next: <a href="tutorial-api-auth.html">Tutorial: API + Auth</a> · <a href="routing.html">Routing</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

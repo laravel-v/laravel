@@ -1,167 +1,310 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - api</title><style>
-:root{--accent:#2563eb;--bg:#fff;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;--code:#f3f4f6}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - API Reference</title><style>
+:root{--red:#ff2d20;--red-dark:#c81f14;--bg:#fff;--text:#1a1a1a;--muted:#6b7280;--border:#e5e7eb;--code-bg:#0f172a;--code-fg:#e2e8f0;--inline:#f1f5f9;--note:#eff6ff;--note-b:#3b82f6;--tip:#f0fdf4;--tip-b:#22c55e;--warn:#fef2f2;--warn-b:#ef4444}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
-header{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;background:#fff;z-index:10}
-header .brand{font-weight:700;font-size:20px;color:var(--accent);text-decoration:none}
-header .tag{margin-left:12px;color:var(--muted);font-size:14px}
+body{margin:0;font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
+header{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:10}
+header .brand{font-weight:800;font-size:20px;color:var(--red);text-decoration:none;letter-spacing:-.02em}
+header .brand span{color:var(--text);font-weight:600}
+header .tag{margin-left:10px;color:#fff;background:var(--red);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
 header .spacer{flex:1}
-header a{color:var(--muted);text-decoration:none;margin-left:20px}
-.layout{display:flex;max-width:1200px;margin:0 auto}
-nav{width:240px;padding:32px 24px;border-right:1px solid var(--border);position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
-nav h4{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
-nav a{display:block;padding:6px 0;color:var(--text);text-decoration:none;font-size:14px}
-nav a:hover{color:var(--accent)}
-main{padding:32px 40px;flex:1;min-width:0}
-h1{font-size:32px;margin-top:0}
-h2{font-size:24px;margin-top:40px;padding-top:8px;border-top:1px solid var(--border)}
-h3{font-size:19px;margin-top:28px}
-a{color:var(--accent)}
-pre{background:var(--code);padding:16px;border-radius:8px;overflow:auto}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
-table{border-collapse:collapse;width:100%;margin:20px 0}
-th,td{border:1px solid var(--border);padding:8px 12px;text-align:left}
-th{background:#f9fafb}
-li{margin:4px 0}
-@media(max-width:800px){nav{display:none}main{padding:24px}}
-</style></head><body><header><a class="brand" href="index.html">Laravel V</a><span class="tag">Docs</span><span class="spacer"></span><a href="https://github.com/laravel-v/laravel">GitHub</a></header><div class="layout"><nav><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="api.html">api</a><a href="architecture.html">architecture</a><a href="benchmark.html">benchmark</a><a href="contributing.html">contributing</a><a href="database.html">database</a><a href="goals.html">goals</a><a href="installation.html">installation</a><a href="middleware.html">middleware</a><a href="production.html">production</a><a href="progress.html">progress</a><a href="roadmap.html">roadmap</a><a href="routing.html">routing</a><a href="security.html">security</a><a href="services.html">services</a><a href="testing.html">testing</a><h4>Reference</h4><a href="api.html">api</a></nav><main><h1>Laravel V API Reference</h1>
-<br>
-<p>This reference covers every public API exposed by the `laravel` module and the</p>
-<p>example application. All types live in module `laravel` unless noted.</p>
-<br>
-<h2>Application &amp; container</h2>
-<br>
-<ul>
-<li>`new_application() &amp;Application` — create an empty application.</li>
-<li>`(app &amp;Application) bind[T](service T)` — bind a service by type name.</li>
-<li>`(app &amp;Application) make[T]() T` — resolve a bound service; panics if missing.</li>
-<li>`(app &amp;Application) has[T]() bool` — check whether a service is bound.</li>
-<li>`(app &amp;Application) mut_router() &amp;Router` — mutable router reference.</li>
-<li>`(mut app Application) register_provider(p ServiceProvider)` — register a provider.</li>
-<li>`(mut app Application) boot()` — boot all registered providers.</li>
-</ul>
-<br>
-<p>`ServiceProvider` interface: `register(mut app Application)`, `boot(mut app Application)`.</p>
-<br>
+header a.nav{color:var(--muted);text-decoration:none;margin-left:20px;font-size:14px;font-weight:500}
+header a.nav:hover{color:var(--text)}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+nav{width:260px;flex-shrink:0;padding:28px 20px;border-right:1px solid var(--border);position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+nav h4{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:22px 0 8px}
+nav h4:first-child{margin-top:0}
+nav a{display:block;padding:5px 10px;color:#374151;text-decoration:none;font-size:14px;border-radius:6px}
+nav a:hover{background:#f9fafb;color:var(--red)}
+nav a.active{background:#fef2f2;color:var(--red);font-weight:600}
+main{padding:36px 48px;flex:1;min-width:0;max-width:860px}
+h1{font-size:34px;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:23px;margin:42px 0 12px;padding-top:16px;border-top:1px solid var(--border);letter-spacing:-.01em}
+h3{font-size:18px;margin:28px 0 8px}
+a{color:var(--red-dark)}
+p code,li code,td code,th code{background:var(--inline);padding:2px 6px;border-radius:6px;font-size:13px;color:#0f172a}
+pre{background:var(--code-bg);color:var(--code-fg);padding:18px;border-radius:12px;overflow:auto;position:relative;font-size:13.5px;line-height:1.6}
+pre::before{content:attr(data-lang);position:absolute;top:10px;right:14px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.5}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14px}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left}
+th{background:#f9fafb;font-weight:600}
+li{margin:5px 0}
+.callout{border-radius:10px;padding:12px 16px;margin:18px 0;font-size:14.5px;border:1px solid}
+.callout .callout-title{display:block;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.callout.note{background:var(--note);border-color:#bfdbfe}
+.callout.note .callout-title{color:var(--note-b)}
+.callout.tip{background:var(--tip);border-color:#bbf7d0}
+.callout.tip .callout-title{color:var(--tip-b)}
+.callout.warning{background:var(--warn);border-color:#fecaca}
+.callout.warning .callout-title{color:var(--warn-b)}
+blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color:var(--muted)}
+.next-links{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+@media(max-width:860px){nav{display:none}main{padding:24px 20px}}
+
+#docsearch{margin-left:16px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:200px}
+@media(max-width:860px){#docsearch{display:none}}
+</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks"><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="installation.html">Installation</a><a href="directory-structure.html">Directory Structure</a><a href="deployment.html">Deployment</a><a href="migration-guide.html">PHP → V Migration</a><h4>Architecture</h4><a href="architecture.html">Architecture</a><a href="packages.html">Packages</a><h4>Basics</h4><a href="routing.html">Routing</a><a href="middleware.html">Middleware</a><a href="controllers.html">Controllers</a><a href="requests-responses.html">Requests & Responses</a><a href="views.html">Views</a><a href="validation.html">Validation</a><h4>Digging Deeper</h4><a href="cache.html">Cache</a><a href="events.html">Events</a><a href="queues.html">Queues</a><a href="sessions.html">Sessions</a><a href="workflows.html">Workflows</a><a href="scheduling.html">Scheduling</a><a href="mail.html">Mail</a><a href="filesystem.html">Filesystem</a><a href="notifications.html">Notifications</a><a href="frontend.html">Frontend</a><a href="openapi.html">OpenAPI</a><h4>Security</h4><a href="authentication.html">Authentication</a><a href="authorization.html">Authorization</a><h4>Database</h4><a href="database.html">Database</a><a href="migrations.html">Migrations</a><h4>Tutorials</h4><a href="tutorial-blog.html">Blog in 30 Min</a><a href="tutorial-api-auth.html">API + Auth</a><a href="tutorial-queues.html">Jobs & Queues</a><a href="tutorial-testing.html">Testing Guide</a><h4>Tools</h4><a href="testing.html">Testing</a><a href="artisan.html">Artisan CLI</a><a href="api.html" class="active">API Reference</a><a href="benchmarks.html">Benchmarks</a><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="contributing.html">Contributing</a><a href="gap-analysis.html">Gap Analysis</a></div></nav><main><h1>API Reference</h1>
+<p>Every public symbol in module <code>laravel</code>, plus the example application surface. For guides, start with <a href="architecture.html">Architecture</a>; this page is the lookup table.</p>
+<h2>Application &amp; Container</h2>
+<pre data-lang="v"><code>app := laravel.new_application() &amp;Application
+app.bind[T](service T)
+svc := app.make[T]() T        // panics when unbound: 'service not bound: ...'
+app.has[T]() bool
+mut r := app.mut_router() &amp;Router
+mut app.register_provider(p ServiceProvider)
+mut app.boot()                // calls boot() on providers in order</code></pre>
+<pre data-lang="v"><code>pub interface ServiceProvider {
+    register(mut app Application)
+    boot(mut app Application)
+}</code></pre>
 <h2>Facades</h2>
-<br>
-<p>`app_router`, `app_orm`, `app_cache`, `app_validator`, `app_events`, `app_queue`,</p>
-<p>`app_auth` — resolve services from an `&amp;Application` without globals.</p>
-<br>
+<p>All take <code>&amp;Application</code> — no globals:</p>
+<pre data-lang="v"><code>laravel.app_router(app) Router
+laravel.app_orm(app) ORM
+laravel.app_cache(app) Cache
+laravel.app_validator(app) Validator
+laravel.app_events(app) Events
+laravel.app_queue(app) Queue
+laravel.app_auth(app) Auth</code></pre>
 <h2>Router</h2>
-<br>
-<ul>
-<li>Types: `Route`, `Router`, `RouterGroup`, `HandlerFn`, `MiddlewareFn`.</li>
-<li>`new_router(app &amp;Application) Router`</li>
-<li>`register_middleware(name string, mw MiddlewareFn)`</li>
-<li>`use(names []string)` — global middleware for subsequent routes.</li>
-<li>`get`, `post`, `put`, `patch`, `delete` on `Router` and `RouterGroup`.</li>
-<li>`group(prefix string, cb fn (mut RouterGroup))` on both.</li>
-<li>`add`, `add_with` — register arbitrary methods/paths.</li>
-<li>`dispatch(mut ctx Context) veb.Result` — match and run a route.</li>
-<li>`(r &amp;Router) routes() []Route` — list registered routes.</li>
-<li>`new_app(application &amp;Application) App` — wrap an app for `veb`.</li>
-</ul>
-<br>
-<p>`Context` embeds `veb.Context` and adds `app`, `user`, `params`;</p>
-<p>`param(name string) string` reads a route parameter.</p>
-<br>
-<h2>ORM</h2>
-<br>
-<ul>
-<li>`new_orm(path string) !ORM`</li>
-<li>`exec_raw(sql_stmt string) !`</li>
-<li>`create_table[T]() !`</li>
-<li>`save[T](item T) !`</li>
-<li>`all[T]() []T`</li>
-<li>`find[T](id int) !T`</li>
-</ul>
-<br>
-<h2>Cache</h2>
-<br>
-<ul>
-<li>`new_cache() Cache`</li>
-<li>`put(key, value string, seconds int)` — `seconds &lt;= 0` means no expiry.</li>
-<li>`get[T](key string) ?T` — supports `string`, `int`, `bool`, `f64`.</li>
-<li>`forget(key string)`, `flush()`, `has(key string) bool`, `keys() []string`.</li>
-</ul>
-<br>
-<h2>Validation</h2>
-<br>
-<p>`new_validator()`, `validate(data, rules map[string]string) !map[string]string`.</p>
-<p>Rules: `required`, `min:n`, `max:n`, `email`, `numeric`, `in:a,b,c`.</p>
-<br>
-<h2>Events</h2>
-<br>
-<p>`new_events()`, `listen[T](handler fn (&amp;Application, T))`,</p>
-<p>`dispatch[T](app &amp;Application, event T)`.</p>
-<br>
-<h2>Queues</h2>
-<br>
-<p>`Queue` (`new_queue`, `push`, `work`) with `Job` interface</p>
-<p>`handle(mut app Application)`. `RedisQueue` and `SQSQueue` provide compatible</p>
-<p>API surfaces for queue drivers.</p>
-<br>
-<h2>Auth</h2>
-<br>
-<ul>
-<li>`new_auth()`</li>
-<li>`issue_token(user)`, `verify_token(token) ?string`, `check_token(token) bool`,</li>
-</ul>
-<p>  `user_from_token(token) ?string`</p>
-<ul>
-<li>`issue_refresh_token`, `verify_refresh_token`, `refresh`</li>
-<li>`hash_password`, `check_password`</li>
-<li>`login(mut session, user)`, `logout(mut session)`, `user(session) ?string`</li>
-<li>`Gate`: `new_gate`, `define`, `policy`, `allows`, `deny`, `authorize`.</li>
-</ul>
-<br>
-<h2>Sessions</h2>
-<br>
-<p>`new_session`, `put`, `get`, `forget`, `has`, `all`, `flush`.</p>
-<br>
-<h2>Views &amp; assets</h2>
-<br>
-<ul>
-<li>`new_view()`, `render(name, data) string` — `{{ key }}` templates.</li>
-<li>`asset(path)`, `mix(manifest, asset)`, `vite_asset`, `vite_scripts`, `vite_hot`,</li>
-</ul>
-<p>  `vite_dev`.</p>
-<br>
-<h2>Workflows</h2>
-<br>
-<p>`new_workflow(id)`, `set`, `get`, `has`, `keys`, `delete`, `exists`, `reset`,</p>
-<p>`save`, `load`.</p>
-<br>
+<pre data-lang="v"><code>pub type HandlerFn    = fn (mut Context) veb.Result
+pub type MiddlewareFn = fn (mut Context) (bool, veb.Result)
+
+pub struct Route {
+pub:
+    method     string
+    path       string
+    middleware []string
+}
+
+mut r := laravel.new_router(app)
+r.register_middleware(name string, mw MiddlewareFn)
+r.use(names []string)                              // global middleware for later routes
+r.get(path, handler) / r.post / r.put / r.patch / r.delete
+r.add(method, path, handler, middleware []string)
+r.add_with(method, full_path, handler, middleware []string)
+r.group(prefix string, cb fn (mut RouterGroup))
+r.dispatch(mut ctx Context) veb.Result
+r.routes() []Route</code></pre>
+<p><code>RouterGroup</code>: <code>get / post / put / patch / delete</code>, <code>middleware(name)</code>, nested <code>group()</code>.</p>
+<pre data-lang="v"><code>pub struct Context {
+    veb.Context
+pub mut:
+    app    &amp;Application
+    user   string
+    params map[string]string
+}
+ctx.param(name string) string
+laravel.new_app(app &amp;Application) App  // veb wrapper; catch-all → dispatch</code></pre>
+<h2>ORM &amp; Database</h2>
+<pre data-lang="v"><code>mut orm := laravel.new_orm(path string)! ORM  // ':memory:' or file path
+orm.exec_raw(sql string)!
+orm.create_table[T]()!
+orm.save[T](item T)!
+orm.all[T]() []T
+orm.find[T](id int)! T                        // error 'orm: record not found'
+
+mut db := laravel.new_database() Database
+mut db.add(name string, orm ORM)
+db.connection(name string)? ORM
+db.has(name string) bool</code></pre>
+<p>Models use <code>table</code> + <code>primary; sql: serial</code> tags — see <a href="database.html">Database</a>.</p>
 <h2>Migrations</h2>
-<br>
-<p>`run_migrations(mut orm, dir)`, `run_rollback(mut orm, dir)`,</p>
-<p>`run_seeds(mut orm, dir)`.</p>
-<br>
-<h2>OpenAPI</h2>
-<br>
-<p>`openapi_json(title string, routes []Route) string`.</p>
-<br>
+<pre data-lang="v"><code>laravel.run_migrations(mut orm ORM, dir string)!
+laravel.run_rollback(mut orm ORM, dir string)!  // *.down.sql, reverse order
+laravel.run_seeds(mut orm ORM, dir string)!     // same runner, seeds dir</code></pre>
+<h2>Validation</h2>
+<pre data-lang="v"><code>v := laravel.new_validator() Validator
+v.validate(data map[string]string, rules map[string]string)! map[string]string
+// rules: required | min:n | max:n | email | numeric | in:a,b,c</code></pre>
+<h2>Cache</h2>
+<pre data-lang="v"><code>mut c := laravel.new_cache() Cache
+mut c.put(key, value string, seconds int)  // seconds &lt;= 0 → no expiry
+c.get[T](key)? T                           // string | int | bool | f64
+c.has(key string) bool
+mut c.forget(key string)
+mut c.flush()
+c.keys() []string</code></pre>
+<h2>Events</h2>
+<pre data-lang="v"><code>mut e := laravel.new_events() Events
+mut e.listen[T](handler fn (&amp;Application, T))
+e.dispatch[T](app &amp;Application, event T)</code></pre>
+<h2>Queues</h2>
+<pre data-lang="v"><code>pub interface Job { handle(mut app Application) }
+
+mut q := laravel.new_queue() Queue
+mut q.push(job Job)
+mut q.work(mut app Application)  // runs all jobs, then clears
+
+rq := laravel.new_redis_queue() RedisQueue  // host, port, connect()!, is_connected()
+sq := laravel.new_sqs_queue() SQSQueue      // region, queue_url</code></pre>
+<h2>Auth, Sessions &amp; Gates</h2>
+<pre data-lang="v"><code>a := laravel.new_auth() Auth
+a.issue_token(user string) string
+a.verify_token(token string)? string
+a.check_token(token string) bool
+a.user_from_token(token string)? string
+a.issue_refresh_token(user string) string   // 'refresh.' + token
+a.verify_refresh_token(token string)? string
+a.refresh(refresh_token string)? string
+a.hash_password(password string)! string    // bcrypt
+a.check_password(password, hash string) bool
+a.login(mut session Session, user string)
+a.logout(mut session Session)
+a.user(session Session)? string
+
+mut s := laravel.new_session() Session
+mut s.put(key, value string)
+s.get(key string)? string
+mut s.forget(key string)
+s.has(key string) bool
+s.all() map[string]string
+mut s.flush()
+
+mut g := laravel.new_gate() Gate
+mut g.define(name string, policy fn (&amp;Application, string) bool)
+mut g.policy(name string, cb fn (&amp;Application, string) bool)  // alias
+g.allows(app &amp;Application, name, user string) bool
+g.deny(app &amp;Application, name, user string) bool
+g.authorize(app &amp;Application, name, user string)!              // error when denied</code></pre>
+<h2>Views &amp; Assets</h2>
+<pre data-lang="v"><code>v := laravel.new_view() View
+v.render(name string, data map[string]string) string  // resources/views/&lt;name&gt;
+
+laravel.asset(path string) string
+laravel.mix(manifest_path, asset string) string
+laravel.vite_asset(entry string) string
+laravel.vite_scripts(entry string) string
+laravel.vite_hot() string
+laravel.vite_dev(entry string) string</code></pre>
 <h2>Inertia</h2>
-<br>
-<p>`InertiaPage`, `inertia_response(mut ctx, component, props, url)`.</p>
-<br>
-<h2>Database manager</h2>
-<br>
-<p>`new_database()`, `(mut db) add(name, orm)`, `connection(name) ?ORM`, `has(name)`.</p>
-<br>
+<pre data-lang="v"><code>pub struct InertiaPage {
+pub:
+    component string
+    props     map[string]string
+    url       string
+    version   string  // '1'
+}
+laravel.inertia_response(mut ctx Context, component string, props map[string]string, url string) veb.Result</code></pre>
+<h2>Workflows</h2>
+<pre data-lang="v"><code>mut w := laravel.new_workflow(id string) Workflow  // unsafe ids → 'invalid'
+mut w.set(key, value string)   // persists
+w.get(key string)? string
+w.has(key string) bool
+w.keys() []string
+mut w.delete(key string)       // persists
+w.exists() bool
+mut w.reset()                  // persists empty state
+mut w.save()
+mut w.load()</code></pre>
+<h2>OpenAPI</h2>
+<pre data-lang="v"><code>laravel.openapi_json(title string, routes []Route) string</code></pre>
 <h2>WebSockets</h2>
-<br>
-<p>`new_websocket_server(port, route)`, `on_connect`, `on_message`, `on_close`,</p>
-<p>`set_ping_interval`, `get_ping_interval`, `listen`.</p>
-<br>
+<pre data-lang="v"><code>mut ws := laravel.new_websocket_server(port int, route string) WebSocketServer
+mut ws.on_connect(cb fn (mut websocket.ServerClient)! bool)!
+ws.on_message(cb fn (mut websocket.Client, &amp;websocket.Message)!)
+ws.on_close(cb fn (mut websocket.Client, int, string)!)
+mut ws.set_ping_interval(seconds int)
+ws.get_ping_interval() int
+mut ws.listen()!</code></pre>
 <h2>Testing</h2>
-<br>
-<p>`test_request(app, method, url, data) !&amp;veb.Context` — dispatch without a listener.</p>
-<br>
-<h2>Artisan MCP</h2>
-<br>
-<p>Run `v run . mcp`. Tools include `migrate`, `seed`, `make_controller`,</p>
-<p>`make_model`, `queue_work`, `route_list`, `app_info`, `model_list`,</p>
-<p>`controller_list`, `view_list`, `workflow_list`, `queue_status`.</p>
-<br></main></div></body></html>
+<pre data-lang="v"><code>laravel.test_request(app &amp;Application, method, url, data string)!&amp;veb.Context
+laravel.assert_status(ctx &amp;veb.Context, expected int)
+laravel.assert_see(ctx &amp;veb.Context, substr string)
+laravel.assert_json_field(body, field, expected string)
+laravel.mock_service[T](mut app Application, service T)
+laravel.new_snapshot(dir string) Snapshot
+snap.assert_match(name, body string)!</code></pre>
+<h2>Config &amp; Modules</h2>
+<pre data-lang="v"><code>mut c := laravel.new_config() Config
+mut c.set(key, value string)
+c.get(key, default_ string) string
+c.has(key string) bool
+c.all() map[string]string
+mut c.load(entries map[string]string)
+c.save_cache(path string)!
+mut c.load_cache(path string)!
+laravel.module_manifests() []ModuleManifest
+
+mut app.remember[T](factory fn (mut Application) T) T
+mut app.forget[T]()
+mut app.rebind[T](service T)
+mut console := laravel.new_console() Console
+console.register(cmd ConsoleCommand)
+console.has(name string) bool
+console.names() []string
+mut console.run(mut app, name string, args []string)!</code></pre>
+<h2>Route Caching</h2>
+<pre data-lang="v"><code>r.to_table() []string
+r.save_cache(path string)!int
+mut r.load_cache(path string)!int
+r.rehydrate(handlers map[string]HandlerFn) int
+laravel.route_cache_key(method, path string) string</code></pre>
+<h2>Validation Extras</h2>
+<pre data-lang="v"><code>// extra built-ins: boolean | url | same:f | different:f | confirmed | regex:pat | nullable
+mut reg := laravel.new_rule_registry() RuleRegistry
+mut reg.register(name string, rule CustomRule)
+reg.validate(data, rules, custom map[string]string)!map[string]string
+laravel.flatten_nested(data map[string]map[string]string) map[string]string
+v.validate_nested(data, rules)!map[string]string</code></pre>
+<h2>Cache Stores</h2>
+<pre data-lang="v"><code>mut fc := laravel.new_file_cache(dir string) FileCache
+fc.put(key, value string, seconds int)!
+fc.get(key string)?string
+mut tagged := laravel.new_tagged_cache(mut inner Cache, tag string) TaggedCache
+mut lck := laravel.new_cache_lock(mut inner Cache, key string, seconds int) CacheLock
+lck.acquire(owner string) bool
+lck.release(owner string) bool</code></pre>
+<h2>Events Bus</h2>
+<pre data-lang="v"><code>mut bus := laravel.new_string_bus() StringBus
+bus.listen(name string, handler fn (&amp;Application, string, string))
+bus.listen_wildcard(pattern string, handler fn (&amp;Application, string, string))
+bus.dispatch(app &amp;Application, name, payload string)
+bus.bridge_to_queue(mut queue Queue, name, payload string)</code></pre>
+<h2>Queue Jobs</h2>
+<pre data-lang="v"><code>mut store := laravel.new_failed_job_store() FailedJobStore
+store.record(job_name, err string)
+mut batch := laravel.new_job_batch(name string) JobBatch
+batch.add(job Job) / batch.dispatch(mut queue) / batch.work_all(mut app)
+mut chain := laravel.new_job_chain() JobChain
+chain.then(job Job) JobChain / chain.dispatch(mut queue) / chain.run(mut app)
+mut limiter := laravel.new_rate_limiter(mut cache Cache) RateLimiter
+limiter.hit(key string, max int, window int) bool</code></pre>
+<h2>Auth Extras</h2>
+<pre data-lang="v"><code>mut pr := laravel.new_password_resets(ttl int) PasswordResets
+pr.issue(user string) string / pr.verify(token)?string / pr.consume(token)?string
+mut ev := laravel.new_email_verifier(ttl int) EmailVerifier
+mut rm := laravel.new_remember_me() RememberMe</code></pre>
+<h2>ORM Extras</h2>
+<pre data-lang="v"><code>mut s := laravel.new_schema(table string) Schema
+s.increments(name) / s.string(name) / s.boolean(name) / s.timestamps() / s.soft_deletes()
+s.to_sql() string / s.create(mut orm)!
+laravel.paginate[T](items []T, page, per_page int) Paginator[T]
+laravel.filter_items[T](items []T, pred fn (T) bool) []T
+mut hooks := laravel.new_model_hooks() ModelHooks
+hooks.on(table string, event ModelEvent, handler fn (&amp;Application, string))
+mut f := laravel.new_factory(table string) Factory</code></pre>
+<h2>Mail / Filesystem / Notifications / Scheduler</h2>
+<pre data-lang="v"><code>mut mailer := laravel.new_mailer_service(driver MailDriver) MailerService
+laravel.new_log_mailer(path string) LogMailer
+laravel.new_smtp_mailer(config SmtpConfig, fallback string) SmtpMailer
+mut fs := laravel.new_filesystem(root string) Filesystem
+fs.put/get/exists/delete/size(name string)
+mut s3 := laravel.new_s3_filesystem(config S3Config, local_root string) S3Filesystem
+mut db := laravel.new_database_channel() DatabaseChannel
+mut notifier := laravel.new_notifier(mut mail MailerService, mut db DatabaseChannel, mut bus StringBus)
+notifier.send(mut app, user string, notif Notification)!
+mut sched := laravel.new_scheduler() Scheduler
+sched.call/every_minute/hourly/daily(name string, task fn (mut Application))
+sched.run_due(mut app, force bool) []string</code></pre>
+<h2>Example Application</h2>
+<table><thead><tr><th></th><th>32831211099811110832</th><th>32681011159911410511211610511111032</th></tr></thead><tbody>
+<tr><td></td><td>3245454545454532</td><td>32454545454545454545454532</td></tr>
+<tr><td></td><td>329698111111116115116114971124698111111116404132386511211210810599971161051111109632</td><td>326711410197116101329711211244321141011031051151161011143211211411111810510010111444329811111111644321141011031051151161011143211411111711610111532</td></tr>
+<tr><td></td><td>32969811111111611511611497112461091051031149711610140419632</td><td>326711410197116101329611697115107115963211697981081013243321121141051101163296109105103114971161011009632</td></tr>
+<tr><td></td><td>329698111111116115116114971124611510110110040419632</td><td>32731101151011141163211597109112108101321169711510732433211211410511011632961151011011001011009632</td></tr>
+<tr><td></td><td>329611411111711610111546119101984097112112419632</td><td>32964796443296471169711510711596324071698447807983844144329647971001091051104742963210311411111711232</td></tr>
+<tr><td></td><td>3296991111101161141111081081011141154684971151076711111011611411110810810111412312546105110100101120324732461151161111141019632</td><td>32761051151163297115327483797832473211897108105100971161013243321159711810132</td></tr>
+<tr><td></td><td>3296109111100101108115468497115107123321051004432116105116108101443299111109112108101116101100443211711510111495105100321259632</td><td>32966491116979810810158323911697115107115399396443296105115951121011101001051101034041963210410110811210111432</td></tr>
+</tbody></table>
+<p>Next: <a href="index.html">Introduction</a> · <a href="testing.html">Testing</a> · <a href="artisan.html">Artisan CLI</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>
