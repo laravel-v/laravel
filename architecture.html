@@ -82,7 +82,7 @@ pub fn (p AppServiceProvider) boot(mut app laravel.Application) {
     mut router := app.mut_router()
     router.register_middleware('auth', auth_middleware)
 }</code></pre>
-<p>Register providers in order in <code>bootstrap/app.v</code>. <code>boot()</code> is called on each provider after all <code>register()</code> calls.</p>
+<p>Register providers in order in <code>bootstrap/app.v</code> via <code>laravel.Options{ providers: <a href="routing.html">...] }</code>. <code>boot()</code> is called on each provider after all <code>register()</code> calls; route files then receive the router (<code>mut r &amp;Router</code>) and config — see [Routing</a>.</p>
 <h2>Facades</h2>
 <p>Facades are thin helpers that resolve a service from an explicit <code>&amp;Application</code> — no static state:</p>
 <pre data-lang="v"><code>orm       := laravel.app_orm(app)

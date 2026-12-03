@@ -44,17 +44,39 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 #docsearch{margin-left:16px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:200px}
 @media(max-width:860px){#docsearch{display:none}}
 </style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks"><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="installation.html">Installation</a><a href="directory-structure.html">Directory Structure</a><a href="deployment.html">Deployment</a><a href="migration-guide.html">PHP → V Migration</a><h4>Architecture</h4><a href="architecture.html">Architecture</a><a href="packages.html">Packages</a><h4>Basics</h4><a href="routing.html" class="active">Routing</a><a href="middleware.html">Middleware</a><a href="controllers.html">Controllers</a><a href="requests-responses.html">Requests & Responses</a><a href="views.html">Views</a><a href="validation.html">Validation</a><h4>Digging Deeper</h4><a href="cache.html">Cache</a><a href="events.html">Events</a><a href="queues.html">Queues</a><a href="sessions.html">Sessions</a><a href="workflows.html">Workflows</a><a href="scheduling.html">Scheduling</a><a href="mail.html">Mail</a><a href="filesystem.html">Filesystem</a><a href="notifications.html">Notifications</a><a href="frontend.html">Frontend</a><a href="openapi.html">OpenAPI</a><h4>Security</h4><a href="authentication.html">Authentication</a><a href="authorization.html">Authorization</a><h4>Database</h4><a href="database.html">Database</a><a href="migrations.html">Migrations</a><h4>Tutorials</h4><a href="tutorial-blog.html">Blog in 30 Min</a><a href="tutorial-api-auth.html">API + Auth</a><a href="tutorial-queues.html">Jobs & Queues</a><a href="tutorial-testing.html">Testing Guide</a><h4>Tools</h4><a href="testing.html">Testing</a><a href="artisan.html">Artisan CLI</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="contributing.html">Contributing</a><a href="gap-analysis.html">Gap Analysis</a></div></nav><main><h1>Routing</h1>
-<p>Define routes in <code>routes/web.v</code> against the application router. The router dispatches through a <code>veb</code> catch-all handler.</p>
+<p>Define routes in <code>routes/web.v</code> (browser), <code>routes/api.v</code> (stateless JSON),</p>
+<p><code>routes/channels.v</code> (broadcasting auth). Each file is one function receiving</p>
+<p>the router and the config — mirroring Laravel Go's `func Web(route</p>
+<p>*routing.Router, cfg *config.Config)`:</p>
+<pre data-lang="v"><code>// routes/web.v
+module routes
+
+import laravel
+import app.controllers
+import handlers.welcome
+
+pub fn web(mut r &amp;laravel.Router, cfg &amp;laravel.Config) {
+    _ = cfg
+    r.get('/', welcome.show)
+    r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+    r.post('/tasks', controllers.tasks_store)
+}</code></pre>
+<p>The router and config are constructed once by <code>bootstrap.options()</code> and</p>
+<p>passed in (<code>laravel.build_app</code>); route files never touch the container.</p>
+<p><code>&amp;Router</code> (not a value) is deliberate: <code>Router</code> is <code>@[heap]</code> and grows its</p>
+<p>route table as files register, so a value copy would silently drop appends.</p>
+<p>The router dispatches through a <code>veb</code> catch-all handler.</p>
 <h2>Basic Routes</h2>
-<pre data-lang="v"><code>mut r := app.mut_router()
-r.get('/tasks', handler)
+<pre data-lang="v"><code>r.get('/tasks', handler)
 r.post('/tasks', handler)
 r.put('/tasks/:id', handler)
 r.patch('/tasks/:id', handler)
 r.delete('/tasks/:id', handler)</code></pre>
-<p>Handlers are <code>HandlerFn</code>: <code>fn (mut ctx laravel.Context) veb.Result</code>. Controller methods qualify directly:</p>
-<pre data-lang="v"><code>r.get('/tasks', controllers.TaskController{}.index)
-r.post('/tasks', controllers.TaskController{}.store)</code></pre>
+<p>Handlers are <code>HandlerFn</code>: <code>fn (mut ctx laravel.Context) veb.Result</code>. Plain</p>
+<p>module functions qualify directly, and a mismatched signature fails the</p>
+<p>build at the route line — compile-time checked, unlike string-based routing:</p>
+<pre data-lang="v"><code>r.get('/tasks', controllers.tasks_index)
+r.post('/tasks', controllers.tasks_store)</code></pre>
 <p>For explicit method lists or middleware, use <code>add</code>:</p>
 <pre data-lang="v"><code>r.add('GET', '/health', health_handler, []string{})
 r.add('POST', '/secure', secure_handler, ['auth'])</code></pre>
@@ -70,11 +92,26 @@ r.add('POST', '/secure', secure_handler, ['auth'])</code></pre>
 <pre data-lang="v"><code>r.get('/files/:path...', file_handler)
 // /files/a/b/c → ctx.param('path') == 'a/b/c'</code></pre>
 <p>Query strings are stripped before matching and remain available via <code>veb.Context</code>.</p>
+<h2>Named Routes and URL Generation</h2>
+<p>Name a route with a <code>*_named</code> variant, then build URLs with <code>url_for</code></p>
+<p>(no string concatenation in handlers and views):</p>
+<pre data-lang="v"><code>r.get_named('/posts/:post', controllers.tasks_show, 'posts.show')
+r.post_named('/posts', controllers.tasks_store, 'posts.store')
+
+url := r.url_for('posts.show', {'post': '42'}) // '/posts/42'</code></pre>
+<p>Unknown names yield <code>''</code>; pass ids as strings (<code>.str()</code>). Names are</p>
+<p>runtime-checked strings — V cannot compare a parameter map against route</p>
+<p>templates at compile time, so prefer the <code>*_named</code> call sitting next to the</p>
+<p>route over distant string literals.</p>
+<p>Why <code>get_named(path, handler, name)</code> instead of Go-style chaining</p>
+<p>(<code>r.get(...).Name(...)</code>)? V temporaries are immutable: a mutating <code>.name()</code></p>
+<p>on a return value is rejected by the compiler, so the name travels as an</p>
+<p>explicit argument. Same one-liner, honest about V semantics.</p>
 <h2>Route Groups</h2>
 <p>Groups share a prefix and middleware. They nest, with children inheriting both:</p>
 <pre data-lang="v"><code>r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
     g.group('/v1', fn (mut v1 laravel.RouterGroup) {
         v1.get('/stats', stats_handler) // → /admin/v1/stats
     })
@@ -86,34 +123,33 @@ r.add('POST', '/secure', secure_handler, ['auth'])</code></pre>
 r.get('/a', a_handler) // has 'log'</code></pre>
 <p>Prefer group middleware for scoped behavior; see <a href="middleware.html">Middleware</a>.</p>
 <h2>Listing Routes</h2>
-<pre data-lang="v"><code>for route in app.mut_router().routes() {
+<pre data-lang="v"><code>mut r := app.mut_router()
+for route in r.routes() {
     println('${route.method} ${route.path}')
 }</code></pre>
 <h2>Resource Routes</h2>
-<p><code>resource()</code> registers the conventional CRUD routes for a path, mirroring</p>
-<p>Laravel's <code>Route::resource</code>. Handlers are passed explicitly — typically bound</p>
-<p>controller methods:</p>
-<pre data-lang="v"><code>c := controllers.TaskController{}
-r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)</code></pre>
-<table><thead><tr><th></th><th>3277101116104111100323232323232</th><th>32809711610432323232323232</th><th>32729711010010810111432</th></tr></thead><tbody>
-<tr><td></td><td>32454545454545454545454532</td><td>324545454545454545454532</td><td>324545454545454532</td></tr>
-<tr><td></td><td>32716984323232323232323232</td><td>3247116971151071153232323232</td><td>32105110100101120323232</td></tr>
-<tr><td></td><td>32807983843232323232323232</td><td>3247116971151071153232323232</td><td>32115116111114101323232</td></tr>
-<tr><td></td><td>32716984323232323232323232</td><td>324711697115107115475810510032</td><td>3211510411111932323232</td></tr>
-<tr><td></td><td>32808584324732806584677232</td><td>324711697115107115475810510032</td><td>32117112100971161013232</td></tr>
-<tr><td></td><td>32686976698469323232323232</td><td>324711697115107115475810510032</td><td>3210010111511611411112132</td></tr>
-</tbody></table>
+<p>Prefer explicit routes (five lines read better than one magic call, and each</p>
+<p>line can carry its own name):</p>
+<pre data-lang="v"><code>r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+r.post('/tasks', controllers.tasks_store)
+r.get_named('/tasks/:id', controllers.tasks_show, 'tasks.show')
+r.put('/tasks/:id', controllers.tasks_update)
+r.patch('/tasks/:id', controllers.tasks_update)
+r.delete('/tasks/:id', controllers.tasks_destroy)</code></pre>
+<p><code>r.resource(path, index, show, store, update, destroy)</code> remains for</p>
+<p>scaffolds: it registers exactly the table above (without names). Handlers</p>
+<p>are passed explicitly as values; on stock V 0.5.2 pass bound method values</p>
+<p>directly as call arguments (storing them in variables mis-compiles).</p>
 <p>Web, API, and channel routes live in separate files mirroring Laravel Go:</p>
 <p><code>routes/web.v</code> (browser), <code>routes/api.v</code> (stateless <code>/api/*</code>),</p>
 <p><code>routes/channels.v</code> (broadcasting auth). <code>bootstrap.options()</code> wires all</p>
 <p>three plus the <code>/up</code> health route.</p>
 <h2>Fallback Routes</h2>
 <p><code>fallback()</code> handles requests that match no route. Without it, unmatched</p>
-<p>requests get a 404:</p>
-<pre data-lang="v"><code>r.fallback(fn (mut ctx laravel.Context) veb.Result {
-    return ctx.not_found()
-})</code></pre>
+<p>requests get a 404. Use the framework helper — no closure, no <code>veb</code> import:</p>
+<pre data-lang="v"><code>r.fallback(laravel.not_found_handler)</code></pre>
 <h2>OpenAPI Generation</h2>
 <p><code>routes()</code> feeds directly into OpenAPI generation — see <a href="openapi.html">OpenAPI</a>.</p>
-<pre data-lang="v"><code>json := laravel.openapi_json('Tasks API', app.mut_router().routes())</code></pre>
+<pre data-lang="v"><code>mut r := app.mut_router()
+json := laravel.openapi_json('Tasks API', r.routes())</code></pre>
 <p>Next: <a href="middleware.html">Middleware</a> · <a href="controllers.html">Controllers</a> · <a href="requests-responses.html">Requests &amp; Responses</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

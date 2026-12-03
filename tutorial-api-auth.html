@@ -50,28 +50,40 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 token := auth.issue_token('amina')
 refresh := auth.issue_refresh_token('amina')</code></pre>
 <h2>2. Protect Routes</h2>
-<pre data-lang="v"><code>mut r := app.mut_router()
-r.register_middleware('auth', auth_middleware)
-r.group('/api', fn (mut g laravel.RouterGroup) {
-    g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
-})</code></pre>
-<p>The middleware accepts <code>Authorization: Bearer &lt;token&gt;</code>, verifies it, and sets <code>ctx.user</code>.</p>
-<h2>3. Refresh</h2>
-<pre data-lang="v"><code>fresh := auth.refresh(refresh_token) or {
-    return ctx.text('Unauthorized')
-}</code></pre>
-<h2>4. Authorize with Gates</h2>
-<pre data-lang="v"><code>mut gate := laravel.new_gate()
-gate.define('update-task', fn (app &amp;laravel.Application, user string) bool {
-    return user != ''
-})
-gate.authorize(app, 'update-task', ctx.user) or {
-    return ctx.text('Forbidden')
-}</code></pre>
-<h2>5. Test It</h2>
-<pre data-lang="v"><code>tok := app.make[laravel.Auth]().issue_token('amina')
-ctx := laravel.test_request(app, 'GET', '/api/tasks', '') or { panic(err) }
-// add header coverage via middleware unit test with bearer prefix</code></pre>
-<p>Add password resets and email verification with <code>PasswordResets</code> / <code>EmailVerifier</code> — see <a href="authentication.html">Authentication</a>.</p>
-<p>Next: <a href="authentication.html">Authentication</a> · <a href="authorization.html">Authorization</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>
+<p>Middleware is registered once in a provider's <code>boot()</code> (see</p>
+<p><a href="middleware.html">Middleware</a>); route files only apply it by name:</p>
+<pre data-lang="v"><code>r.group('/api', fn (mut g laravel.RouterGroup) {
+</code></pre>
+<p>r.group('/api', fn (mut g laravel.RouterGroup) {</p>
+<p>    g.middleware('auth')</p>
+<p>    g.get('/tasks', controllers.tasks_index)</p>
+<p>})</p>
+<pre data-lang=""><code>
+The middleware accepts `Authorization: Bearer &lt;token&gt;`, verifies it, and sets `ctx.user`.
+
+## 3. Refresh
+</code></pre>
+<p>fresh := auth.refresh(refresh_token) or {</p>
+<p>    return ctx.text('Unauthorized')</p>
+<p>}</p>
+<pre data-lang=""><code>
+## 4. Authorize with Gates
+</code></pre>
+<p>mut gate := laravel.new_gate()</p>
+<p>gate.define('update-task', fn (app &amp;laravel.Application, user string) bool {</p>
+<p>    return user != ''</p>
+<p>})</p>
+<p>gate.authorize(app, 'update-task', ctx.user) or {</p>
+<p>    return ctx.text('Forbidden')</p>
+<p>}</p>
+<pre data-lang=""><code>
+## 5. Test It
+</code></pre>
+<p>tok := app.make<a href="">laravel.Auth</a>.issue_token('amina')</p>
+<p>ctx := laravel.test_request(app, 'GET', '/api/tasks', '') or { panic(err) }</p>
+<p>// add header coverage via middleware unit test with bearer prefix</p>
+<pre data-lang=""><code>
+Add password resets and email verification with `PasswordResets` / `EmailVerifier` — see [Authentication](authentication.md).
+
+Next: [Authentication](authentication.md) · [Authorization](authorization.md)
+</code></pre></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

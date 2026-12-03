@@ -62,14 +62,13 @@ pub mut:
 }</code></pre>
 <pre data-lang="sh"><code>v run . migrate</code></pre>
 <h2>3. Routes (5 min)</h2>
-<pre data-lang="v"><code>pub fn web(app &amp;laravel.Application) {
-    mut r := app.mut_router()
-    r.get('/posts', controllers.PostController{}.index)
-    r.get('/posts/:id', controllers.PostController{}.show)
-    r.post('/posts', controllers.PostController{}.store)
+<pre data-lang="v"><code>pub fn web(mut r &amp;laravel.Router, cfg &amp;laravel.Config) {
+    r.get_named('/posts', controllers.posts_index, 'posts.index')
+    r.get_named('/posts/:id', controllers.posts_show, 'posts.show')
+    r.post('/posts', controllers.posts_store)
 }</code></pre>
 <h2>4. Controller + Validation (10 min)</h2>
-<pre data-lang="v"><code>pub fn (c PostController) store(mut ctx laravel.Context) veb.Result {
+<pre data-lang="v"><code>pub fn posts_store(mut ctx laravel.Context) veb.Result {
     validator := ctx.app.make[laravel.Validator]()
     data := validator.validate({
         'title': ctx.req.data

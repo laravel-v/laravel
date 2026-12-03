@@ -73,7 +73,7 @@ router.register_middleware('auth', auth_middleware)</code></pre>
 <h2>Example: Group Protection</h2>
 <pre data-lang="v"><code>r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
 })</code></pre>
 <p>The example <code>AppServiceProvider</code> ships an <code>auth</code> middleware that verifies an <code>Auth</code> token (optionally <code>Bearer</code>-prefixed) and stores the user on <code>ctx.user</code>. Missing or invalid tokens get a plain-text <code>Unauthorized</code> response.</p>
 <h2>Writing Good Middleware</h2>

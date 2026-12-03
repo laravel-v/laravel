@@ -54,21 +54,23 @@ mut r := app.mut_router() &amp;Router
 mut app.register_provider(p ServiceProvider)
 mut app.boot()                // calls boot() on providers in order</code></pre>
 <h2>Options &amp; Run (Laravel Go entry point)</h2>
-<pre data-lang="v"><code>pub struct Routes {
+<pre data-lang="v"><code>pub struct Options {
 pub mut:
-    web      fn (app &amp;Application) = default_routes
-    api      fn (app &amp;Application) = default_routes
-    channels fn (app &amp;Application) = default_routes
-    health   string = '/up'
-}
-pub struct Options {
-pub mut:
-    routes    Routes
     providers []ServiceProvider
     commands  []ConsoleCommand
 }
-laravel.run(bootstrap.options())   // serve $PORT/8080, or run a command
-laravel.health_check(mut ctx)      // '/up' handler shared by HTTP + console boot</code></pre>
+mut app := bootstrap.boot()              // base_app + route files + register_core
+laravel.run(app, bootstrap.options())      // console dispatch or serve $PORT/8080
+laravel.base_app(opts Options) &amp;Application
+laravel.register_core(mut app, health string)
+laravel.health_check(mut ctx)      // '/up' handler
+laravel.not_found_handler          // declarative fallback
+laravel.default_config() Config</code></pre>
+<p>Route files are plain functions called directly — never stored as values</p>
+<p>(stock 0.5.2 miscompiles stored cross-module <code>fn (mut &amp;Router, ...)</code>):</p>
+<pre data-lang="v"><code>pub fn web(mut r &amp;laravel.Router, cfg &amp;laravel.Config) {
+    r.get('/', welcome.show)
+}</code></pre>
 <pre data-lang="v"><code>pub interface ServiceProvider {
     register(mut app Application)
     boot(mut app Application)
@@ -85,6 +87,7 @@ laravel.app_auth(app) &amp;Auth</code></pre>
 <h2>Router</h2>
 <pre data-lang="v"><code>pub type HandlerFn    = fn (mut Context) veb.Result
 pub type MiddlewareFn = fn (mut Context) (bool, veb.Result)
+pub type RouteSet     = fn (mut r &amp;Router, cfg &amp;Config)
 
 pub struct Route {
 pub:
@@ -93,17 +96,20 @@ pub:
     middleware []string
 }
 
-mut r := laravel.new_router(app)
+mut r := app.mut_router() &amp;Router     // bootstrap builds it; route files receive it
 r.register_middleware(name string, mw MiddlewareFn)
 r.use(names []string)                              // global middleware for later routes
 r.get(path, handler) / r.post / r.put / r.patch / r.delete
+r.get_named(path, handler, name)                   // + put/post/patch/delete_named
+r.url_for(name string, params map[string]string) string
 r.add(method, path, handler, middleware []string)
 r.add_with(method, full_path, handler, middleware []string)
 r.group(prefix string, cb fn (mut RouterGroup))
-r.resource(path, index, show, store, update, destroy HandlerFn)  // CRUD set
+r.resource(path, index, show, store, update, destroy HandlerFn)  // CRUD set, no names
 r.fallback(handler HandlerFn)          // unmatched requests (default: 404)
 r.dispatch(mut ctx Context) veb.Result
-r.routes() []Route</code></pre>
+r.routes() []Route
+laravel.not_found_handler              // declarative fallback: r.fallback(laravel.not_found_handler)</code></pre>
 <p><code>RouterGroup</code>: <code>get / post / put / patch / delete</code>, <code>middleware(name)</code>, nested <code>group()</code>.</p>
 <pre data-lang="v"><code>pub struct Context {
     veb.Context
@@ -319,11 +325,11 @@ sched.run_due(mut app, force bool) []string</code></pre>
 <h2>Example Application</h2>
 <table><thead><tr><th></th><th>32831211099811110832</th><th>32681011159911410511211610511111032</th></tr></thead><tbody>
 <tr><td></td><td>3245454545454532</td><td>32454545454545454545454532</td></tr>
-<tr><td></td><td>329698111111116115116114971124698111111116404132386511211210810599971161051111109632</td><td>326711410197116101329711211244321141011031051151161011143211211411111810510010111444329811111111644321141011031051151161011143211411111711610111532</td></tr>
-<tr><td></td><td>32969811111111611511611497112461091051031149711610140419632</td><td>326711410197116101329611697115107115963211697981081013243321121141051101163296109105103114971161011009632</td></tr>
-<tr><td></td><td>329698111111116115116114971124611510110110040419632</td><td>32731101151011141163211597109112108101321169711510732433211211410511011632961151011011001011009632</td></tr>
-<tr><td></td><td>329611411111711610111546119101984097112112419632</td><td>32964796443296471169711510711596324071698447807983844144329647971001091051104742963210311411111711232</td></tr>
-<tr><td></td><td>3296991111101161141111081081011141154684971151076711111011611411110810810111412312546105110100101120324732461151161111141019632</td><td>32761051151163297115327483797832473211897108105100971161013243321159711810132</td></tr>
+<tr><td></td><td>329698111111116115116114971124698111111116404132386511211210810599971161051111109632</td><td>3266117105108100329711211232118105973296108971149711810110846981171051081009597112112401111121161051111101154041419632</td></tr>
+<tr><td></td><td>32969811111111611511611497112461091051031149711610140419632</td><td>3267114101971161013296116971151071159632433296112111115116115963211697981081011153243321121141051101163296109105103114971161011009632</td></tr>
+<tr><td></td><td>329698111111116115116114971124611510110110040419632</td><td>3273110115101114116321159710911210810132116971151074711211111511632433211211410511011632961151011011001011009632</td></tr>
+<tr><td></td><td>329611411111711610111546119101984010911711632114443299102103419632</td><td>329647964432110971091011003296471169711510711596321151011164432964797100109105110474296321031141111171124432100101991089711497116105118101321029710810898979910732</td></tr>
+<tr><td></td><td>3296991111101161141111081081011141154611697115107115951051101001011203247324611697115107115951151161111141019632</td><td>32761051151163297115327483797832473211897108105100971161013243321159711810132</td></tr>
 <tr><td></td><td>3296109111100101108115468497115107123321051004432116105116108101443299111109112108101116101100443211711510111495105100321259632</td><td>32966491116979810810158323911697115107115399396443296105115951121011101001051101034041963210410110811210111432</td></tr>
 </tbody></table>
 <p>Next: <a href="index.html">Introduction</a> · <a href="testing.html">Testing</a> · <a href="artisan.html">Artisan CLI</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

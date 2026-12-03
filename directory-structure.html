@@ -86,7 +86,7 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <tr><td></td><td>324545454545454545454532</td><td>3245454545454545454532</td><td>32454545454532</td></tr>
 <tr><td></td><td>32961099710511046103111963222613414632961089711497118101108468211711040981111111161151161149711246791121161051111101154041419632</td><td>3296109971051104611896322261341463296108971149711810110846114117110409811111111611511611497112461111121161051111101154041419632</td><td>3276111119101114999711510158328632989711011532117112112101114999711510132102110321109710910111532</td></tr>
 <tr><td></td><td>329698111111116115116114971124797112112461031119632</td><td>329698111111116115116114971124797112112461189632</td><td>3296111112116105111110115404196321141011161171141101153296108971149711810110846791121161051111101159632</td></tr>
-<tr><td></td><td>32961141111171161011154711910198461031114432971121054610311144329910497110110101108115461031119632</td><td>32961141111171161011154711910198461184432971121054611844329910497110110101108115461189632</td><td>32839710910132115112108105116443210511099108463296471171129632104101971081161043211411111711610132</td></tr>
+<tr><td></td><td>32961141111171161011154711910198461031114432971121054610311144329910497110110101108115461031119632</td><td>32961141111171161011154711910198461184432971121054611844329910497110110101108115461189632</td><td>32839710910132115112108105116443211597109101329611910198401091171163211444329910210341963211510510311097116117114101115443210511099108463296471171129632104101971081161043211411111711610132</td></tr>
 <tr><td></td><td>329610497110100108101114115476011410111562479632</td><td>329610497110100108101114115476011410111562479632</td><td>32839710910159321014610346329610497110100108101114115471191011089911110910147115104111119461189632</td></tr>
 <tr><td></td><td>3296109111100101108115479632</td><td>32969711211247109111100101108115479632</td><td>326810511810111410310110032401091111001171081014511097109101329911110810810511510511111041593211510110132979811111810132</td></tr>
 <tr><td></td><td>32961061119811547964432961011181011101161154796443296108105115116101110101114115479632</td><td>32839710910132</td><td>328397109101321151179811599114105112116105111110471001051151129711699104321151049711210132</td></tr>
@@ -96,14 +96,18 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <tr><td></td><td>32961161011151161154710210197116117114101479632</td><td>32961161011151161154710210197116117114101479632</td><td>329611610111511695114101113117101115116963210511011511610197100321111023272848480329910810510111011632</td></tr>
 </tbody></table>
 <h2>Composition Rule</h2>
-<p>Only <code>bootstrap/</code> and <code>commands/</code> compose providers and routes:</p>
-<p><code>commands.boot_app()</code> is the single composition root shared by HTTP,</p>
-<p>console, and tests, so the three can never drift apart. Nothing else imports</p>
-<p><code>bootstrap</code>, and framework code (<code>laravel/</code>) never imports app code.</p>
+<p>Only <code>bootstrap/</code> and <code>commands/</code> compose providers and routes, via</p>
+<p><code>laravel.base_app()</code> + direct route-file calls + <code>laravel.register_core()</code></p>
+<p>— the same steps in <code>bootstrap.boot()</code>, <code>commands.boot_app()</code>, and the</p>
+<p><code>laravel.run</code> app path — so HTTP, console, and tests can never drift</p>
+<p>apart. Nothing else imports <code>bootstrap</code>, and framework code (<code>laravel/</code>)</p>
+<p>never imports app code. Route files receive <code>mut r &amp;laravel.Router</code> and</p>
+<p><code>cfg &amp;laravel.Config</code> as parameters and never reach into the container.</p>
 <h2>Handlers vs Controllers</h2>
 <p><code>handlers/</code> holds plain functions — best for CRUD endpoints. <code>app/controllers/</code></p>
-<p>holds structs with methods — best when behavior or state is shared. Both are</p>
-<p>first-class; <code>r.resource(...)</code> accepts bound controller methods. See</p>
-<p><a href="controllers.html">Controllers</a> and the <code>writing-laravel-v-apps</code> skill.</p>
+<p>holds plain-function modules per resource (<code>tasks_index</code>, <code>tasks_show</code>, ...).</p>
+<p>Both are first-class; a handler is anything of type</p>
+<p><code>fn (mut laravel.Context) veb.Result</code>, checked by the compiler at the route</p>
+<p>line. See <a href="controllers.html">Controllers</a> and the <code>writing-laravel-v-apps</code> skill.</p>
 <h2>Next Steps</h2>
 <p><a href="architecture.html">Architecture</a> · <a href="routing.html">Routing</a> · <a href="laravel-go-parity.html">Laravel Go Parity</a> · <a href="testing.html">Testing</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

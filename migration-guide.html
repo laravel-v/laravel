@@ -64,10 +64,10 @@ cache := laravel.app_cache(app)</code></pre>
 <tr><td></td><td>3296971171161044041456211711510111440419632</td><td>3296991161204611711510111496324011510111632981213210910510010010810111997114101413211111432969711711610446118101114105102121951161111071011104011641639632</td></tr>
 </tbody></table>
 <h2>Routing</h2>
-<p>Same verbs and groups, V closures or controller methods as handlers:</p>
+<p>Same verbs and groups; handlers are plain functions, never struct instances:</p>
 <pre data-lang="v"><code>r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', controllers.tasks_index)
 })</code></pre>
 <h2>ORM</h2>
 <pre data-lang="php"><code>Task::where('done', false)-&gt;get();</code></pre>
