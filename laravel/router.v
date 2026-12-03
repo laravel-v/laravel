@@ -22,7 +22,7 @@ pub struct Router {
 mut:
 	app        &Application = unsafe { nil }
 	routes     []Route
-	exact      map[string]int
+	exact      map[string]map[string]int
 	middleware map[string]MiddlewareFn
 	prefix     string
 	group_mw   []string
@@ -32,7 +32,7 @@ mut:
 pub fn new_router(app &Application) Router {
 	return Router{
 		app:        app
-		exact:      map[string]int{}
+		exact:      map[string]map[string]int{}
 		middleware: map[string]MiddlewareFn{}
 	}
 }
@@ -58,7 +58,16 @@ pub fn (mut r Router) add(method string, path string, handler HandlerFn, middlew
 		handler:    handler
 		middleware: mw
 	}
-	r.exact[method.to_upper() + ' ' + full_path] = r.routes.len - 1
+	upper := method.to_upper()
+	if upper in r.exact {
+		mut by_method := r.exact[upper]
+		by_method[full_path] = r.routes.len - 1
+		r.exact[upper] = by_method
+	} else {
+		mut by_method := map[string]int{}
+		by_method[full_path] = r.routes.len - 1
+		r.exact[upper] = by_method
+	}
 }
 
 pub fn (mut r Router) get(path string, handler HandlerFn) {
@@ -141,7 +150,16 @@ pub fn (mut r Router) add_with(method string, path string, handler HandlerFn, mi
 		handler:    handler
 		middleware: middleware.clone()
 	}
-	r.exact[method.to_upper() + ' ' + full_path] = r.routes.len - 1
+	upper := method.to_upper()
+	if upper in r.exact {
+		mut by_method := r.exact[upper]
+		by_method[full_path] = r.routes.len - 1
+		r.exact[upper] = by_method
+	} else {
+		mut by_method := map[string]int{}
+		by_method[full_path] = r.routes.len - 1
+		r.exact[upper] = by_method
+	}
 }
 
 // dispatch resolves and runs a route.
@@ -149,9 +167,10 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 	method := ctx.req.method.str()
 	path := request_path(ctx.req.url)
 	ctx.app = r.app
-	key := method + ' ' + path
-	if idx := r.exact[key] {
-		route := r.routes[idx]
+	if method in r.exact {
+		by_method := r.exact[method]
+		if idx := by_method[path] {
+			route := r.routes[idx]
 		for name in route.middleware {
 			if mw := r.middleware[name] {
 				ok, res := mw(mut ctx)
@@ -161,6 +180,7 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 			}
 		}
 		return route.handler(mut ctx)
+		}
 	}
 	mut params := map[string]string{}
 	for route in r.routes {
