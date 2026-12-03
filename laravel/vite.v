@@ -4,11 +4,11 @@ import json2
 import os
 
 struct ViteManifestEntry {
-	file      string
-	src       string
-	is_entry  bool
-	imports   []string
-	css       []string
+	file     string
+	src      string
+	is_entry bool
+	imports  []string
+	css      []string
 }
 
 // vite_asset resolves an entry to its built asset URL.

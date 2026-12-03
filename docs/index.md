@@ -40,8 +40,9 @@ pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
 | [Controllers](controllers.md) | Plain structs with `mut ctx laravel.Context` handlers |
 | [Validation](validation.md) | `required|min|max|email|numeric|in` rules |
 | [Database](database.md) | SQLite ORM, [migrations](migrations.md), multi-connection manager |
-| [Auth](authentication.md) | Signed tokens, refresh tokens, bcrypt, sessions, [gates](authorization.md) |
-| [Cache / Events / Queues](cache.md) | In-memory cache, typed events, sync + Redis / SQS queue surfaces |
+| [Cache / Events / Queues](cache.md) | Memory/file/tagged cache, typed + named events, batches, chains, failed jobs, rate limiting |
+| [Auth](authentication.md) | Tokens, refresh, password resets, verification, remember-me, bcrypt, sessions, [gates](authorization.md) |
+| [Mail / Filesystem / Notifications](mail.md) | Log/SMTP mail, local/S3 files, multi-channel notifications, [scheduler](scheduling.md) |
 | [Testing](testing.md) | `test_request()` dispatch without a network listener |
 | [Artisan CLI](artisan.md) | `migrate`, `seed`, `make:*`, `queue:work`, MCP tools |
 | [Frontend](frontend.md) | Views, `asset()` / `mix()` / Vite helpers, Inertia, WebSockets |

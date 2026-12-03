@@ -229,16 +229,18 @@ struct NavSection {
 }
 
 const nav_sections = [
-	NavSection{'Getting Started', ['index', 'installation', 'directory-structure', 'deployment']},
-	NavSection{'Architecture', ['architecture']},
+	NavSection{'Getting Started', ['index', 'installation', 'directory-structure', 'deployment',
+		'migration-guide']},
+	NavSection{'Architecture', ['architecture', 'packages']},
 	NavSection{'Basics', ['routing', 'middleware', 'controllers', 'requests-responses', 'views',
 		'validation']},
-	NavSection{'Digging Deeper', ['cache', 'events', 'queues', 'sessions', 'workflows', 'frontend',
-		'openapi']},
+	NavSection{'Digging Deeper', ['cache', 'events', 'queues', 'sessions', 'workflows', 'scheduling',
+		'mail', 'filesystem', 'notifications', 'frontend', 'openapi']},
 	NavSection{'Security', ['authentication', 'authorization']},
 	NavSection{'Database', ['database', 'migrations']},
+	NavSection{'Tutorials', ['tutorial-blog', 'tutorial-api-auth', 'tutorial-queues', 'tutorial-testing']},
 	NavSection{'Tools', ['testing', 'artisan', 'api', 'benchmarks']},
-	NavSection{'Project', ['roadmap', 'contributing']},
+	NavSection{'Project', ['roadmap', 'contributing', 'gap-analysis']},
 ]
 
 const page_titles = {
@@ -246,7 +248,9 @@ const page_titles = {
 	'installation':        'Installation'
 	'directory-structure': 'Directory Structure'
 	'deployment':          'Deployment'
+	'migration-guide':     'PHP → V Migration'
 	'architecture':        'Architecture'
+	'packages':            'Packages'
 	'routing':             'Routing'
 	'middleware':          'Middleware'
 	'controllers':         'Controllers'
@@ -258,18 +262,27 @@ const page_titles = {
 	'queues':              'Queues'
 	'sessions':            'Sessions'
 	'workflows':           'Workflows'
+	'scheduling':          'Scheduling'
+	'mail':                'Mail'
+	'filesystem':          'Filesystem'
+	'notifications':       'Notifications'
 	'frontend':            'Frontend'
 	'openapi':             'OpenAPI'
 	'authentication':      'Authentication'
 	'authorization':       'Authorization'
 	'database':            'Database'
 	'migrations':          'Migrations'
+	'tutorial-blog':       'Blog in 30 Min'
+	'tutorial-api-auth':   'API + Auth'
+	'tutorial-queues':     'Jobs & Queues'
+	'tutorial-testing':    'Testing Guide'
 	'testing':             'Testing'
 	'artisan':             'Artisan CLI'
 	'api':                 'API Reference'
 	'benchmarks':          'Benchmarks'
 	'roadmap':             'Roadmap'
 	'contributing':        'Contributing'
+	'gap-analysis':        'Gap Analysis'
 }
 
 fn nav_html(active string) string {
@@ -286,8 +299,15 @@ fn nav_html(active string) string {
 }
 
 fn page(title string, nav string, content string) string {
-	return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - ' + title + '</title><style>' + css + '</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav>' + nav + '</nav><main>' + content + '</main></div></body></html>'
+	return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laravel V - ' + title + '</title><style>' + css + search_css + '</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks">' + nav + '</div></nav><main>' + content + '</main></div><script>' + search_js + '</script></body></html>'
 }
+
+const search_css = '
+#docsearch{margin-left:16px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:200px}
+@media(max-width:860px){#docsearch{display:none}}
+'
+
+const search_js = 'function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}'
 
 fn main() {
 	os.mkdir_all('site') or { panic(err) }

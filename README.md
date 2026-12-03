@@ -25,9 +25,11 @@ Start with [Introduction](docs/index.md), then [Installation](docs/installation.
 | Getting Started | [Installation](docs/installation.md) · [Directory Structure](docs/directory-structure.md) · [Deployment](docs/deployment.md) |
 | Architecture | [Architecture](docs/architecture.md) — lifecycle, container, providers, facades |
 | Basics | [Routing](docs/routing.md) · [Middleware](docs/middleware.md) · [Controllers](docs/controllers.md) · [Requests & Responses](docs/requests-responses.md) · [Views](docs/views.md) · [Validation](docs/validation.md) |
-| Digging Deeper | [Cache](docs/cache.md) · [Events](docs/events.md) · [Queues](docs/queues.md) · [Sessions](docs/sessions.md) · [Workflows](docs/workflows.md) · [Frontend](docs/frontend.md) · [OpenAPI](docs/openapi.md) |
+| Digging Deeper | [Cache](docs/cache.md) · [Events](docs/events.md) · [Queues](docs/queues.md) · [Sessions](docs/sessions.md) · [Workflows](docs/workflows.md) · [Scheduling](docs/scheduling.md) · [Mail](docs/mail.md) · [Filesystem](docs/filesystem.md) · [Notifications](docs/notifications.md) · [Frontend](docs/frontend.md) · [OpenAPI](docs/openapi.md) |
 | Security | [Authentication](docs/authentication.md) · [Authorization](docs/authorization.md) |
 | Database | [Database](docs/database.md) · [Migrations](docs/migrations.md) |
+| Tutorials | [Blog in 30 Min](docs/tutorial-blog.md) · [API + Auth](docs/tutorial-api-auth.md) · [Jobs & Queues](docs/tutorial-queues.md) · [Testing Guide](docs/tutorial-testing.md) |
+| Architecture | [Packages](docs/packages.md) · [PHP → V Migration](docs/migration-guide.md) · [Gap Analysis](docs/gap-analysis.md) |
 | Tools | [Testing](docs/testing.md) · [Artisan CLI](docs/artisan.md) · [API Reference](docs/api.md) · [Benchmarks](docs/benchmarks.md) |
 | Project | [Roadmap](docs/roadmap.md) · [Contributing](docs/contributing.md) |
 

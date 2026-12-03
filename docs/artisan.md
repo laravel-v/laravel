@@ -12,6 +12,13 @@
 | `v run . make:controller Name` | Scaffold `app/controllers/name_controller.v` |
 | `v run . make:model Name` | Scaffold `app/models/name.v` |
 | `v run . queue:work` | Run all pending jobs, then print `queue processed` |
+| `v run . serve [port]` | Serve (default `:8080`) |
+| `v run . route:list` | Print sorted `METHOD path [middleware]` rows |
+| `v run . route:cache` | Write `storage/routes.cache` table snapshot |
+| `v run . route:clear` | Remove `storage/routes.cache` |
+| `v run . config:cache` | Write `storage/config.cache` defaults |
+| `v run . config:clear` | Remove `storage/config.cache` |
+| `v run . make:seeder Name` | Scaffold `database/seeds/name.sql` |
 | `v run . new my-app` | Scaffold a new project directory |
 | `v run . mcp` | Start the MCP server on stdio |
 

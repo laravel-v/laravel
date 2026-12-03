@@ -49,6 +49,66 @@ fn main() {
 				println('queue processed')
 				return
 			}
+			'serve' {
+				port := if args.len > 1 { args[1].int() } else { 8080 }
+				app := bootstrap.boot()
+				mut veb_app := laravel.new_app(app)
+				veb.run_at[laravel.App, laravel.Context](mut veb_app, port: port) or {
+					panic(err)
+				}
+				return
+			}
+			'route:list' {
+				app := bootstrap.boot()
+				for row in app.mut_router().to_table() {
+					println(row)
+				}
+				return
+			}
+			'route:cache' {
+				app := bootstrap.boot()
+				os.mkdir_all('storage') or {}
+				n := app.mut_router().save_cache('storage/routes.cache') or {
+					panic(err)
+				}
+				println('cached ${n} routes')
+				return
+			}
+			'route:clear' {
+				os.rm('storage/routes.cache') or {}
+				println('route cache cleared')
+				return
+			}
+			'config:cache' {
+				mut config := laravel.new_config()
+				config.load({
+					'app.name':  'Laravel V'
+					'app.env':   'production'
+					'cache.dir': 'storage/cache'
+				})
+				os.mkdir_all('storage') or {}
+				config.save_cache('storage/config.cache') or { panic(err) }
+				println('configuration cached')
+				return
+			}
+			'config:clear' {
+				os.rm('storage/config.cache') or {}
+				println('configuration cache cleared')
+				return
+			}
+			'make:seeder' {
+				if args.len < 2 {
+					println('usage: make:seeder Name')
+					return
+				}
+				name := args[1]
+				os.mkdir_all('database/seeds') or {}
+				os.write_file('database/seeds/${name.to_lower()}.sql', '-- seed: ${name}\n') or {
+					panic(err)
+				}
+				println('created seeder ${name}')
+				return
+			}
 			'mcp' {
 				run_mcp()
 				return
@@ -94,8 +154,8 @@ fn run_mcp() {
 	}) or { panic(err) }
 
 	server.add_tool(mcp.Tool{
-		name:        'make_controller'
-		description: 'Create a controller stub. Arguments: {"name":"Name"}'
+		name:         'make_controller'
+		description:  'Create a controller stub. Arguments: {"name":"Name"}'
 		input_schema: '{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
 		args := json2.decode[map[string]string](arguments) or { map[string]string{} }
@@ -106,8 +166,8 @@ fn run_mcp() {
 	}) or { panic(err) }
 
 	server.add_tool(mcp.Tool{
-		name:        'make_model'
-		description: 'Create a model stub. Arguments: {"name":"Name"}'
+		name:         'make_model'
+		description:  'Create a model stub. Arguments: {"name":"Name"}'
 		input_schema: '{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
 		args := json2.decode[map[string]string](arguments) or { map[string]string{} }
@@ -236,4 +296,3 @@ fn copy_tree(src string, dst string) ! {
 		}
 	}
 }
-

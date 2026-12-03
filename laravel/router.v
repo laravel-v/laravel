@@ -10,10 +10,11 @@ pub type HandlerFn = fn (mut Context) veb.Result
 
 // Route stores one registered route.
 pub struct Route {
+pub mut:
+	handler HandlerFn = unsafe { nil }
 pub:
 	method     string
 	path       string
-	handler    HandlerFn = unsafe { nil }
 	middleware []string
 }
 
@@ -171,15 +172,15 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 		by_method := r.exact[method]
 		if idx := by_method[path] {
 			route := r.routes[idx]
-		for name in route.middleware {
-			if mw := r.middleware[name] {
-				ok, res := mw(mut ctx)
-				if !ok {
-					return res
+			for name in route.middleware {
+				if mw := r.middleware[name] {
+					ok, res := mw(mut ctx)
+					if !ok {
+						return res
+					}
 				}
 			}
-		}
-		return route.handler(mut ctx)
+			return route.handler(mut ctx)
 		}
 	}
 	mut params := map[string]string{}

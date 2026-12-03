@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vlang/setup-v@v1
+        with:
+          version: '0.5.2'
+      - name: Format check
+        run: v fmt -l .
+      - name: Vet
+        run: v vet .
+      - name: Type check
+        run: v -check main.v
+      - name: Tests
+        run: v test tests/
+      - name: In-process benchmarks
+        run: v run benchmarks/suite.v
+      - name: Docs build
+        run: v run tools/gen_docs.v

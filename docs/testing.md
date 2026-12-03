@@ -38,6 +38,23 @@ fn test_create_task() {
 }
 ```
 
+## Assertions
+
+```v
+laravel.assert_status(ctx, 200)
+laravel.assert_see(ctx, '[]')
+laravel.assert_json_field(body, 'title', 'Ship it')
+```
+
+## Mocking & Snapshots
+
+```v
+laravel.mock_service[laravel.Cache](mut app, laravel.new_cache())
+
+snap := laravel.new_snapshot('tests/snapshots')
+snap.assert_match('tasks-index', ctx.res.body)!
+```
+
 ## What's Covered
 
 | File | Covers |
@@ -48,6 +65,9 @@ fn test_create_task() {
 | `orm_test.v` | Models, migrations, multi-connection manager |
 | `mcp_test.v` | Artisan / MCP surface |
 | `comprehensive_test.v` | Every public service end-to-end |
+| `new_modules_test.v` | Config, rules, stores, bus, jobs, tokens, ORM extras, mail, FS, notifications, scheduler, route cache |
+| `router_fuzz_test.v` | 50-route matrix, params, wildcards, method isolation |
+| `validation_fuzz_test.v` | Rule corpus with field-specific failures |
 
 > [!TIP]
 > Bind `':memory:'` SQLite in tests for isolation. Each `bootstrap.boot()` creates a fresh ORM, so tests never leak rows.

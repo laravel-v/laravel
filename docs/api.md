@@ -237,6 +237,130 @@ mut ws.listen()!
 
 ```v
 laravel.test_request(app &Application, method, url, data string)!&veb.Context
+laravel.assert_status(ctx &veb.Context, expected int)
+laravel.assert_see(ctx &veb.Context, substr string)
+laravel.assert_json_field(body, field, expected string)
+laravel.mock_service[T](mut app Application, service T)
+laravel.new_snapshot(dir string) Snapshot
+snap.assert_match(name, body string)!
+```
+
+## Config & Modules
+
+```v
+mut c := laravel.new_config() Config
+mut c.set(key, value string)
+c.get(key, default_ string) string
+c.has(key string) bool
+c.all() map[string]string
+mut c.load(entries map[string]string)
+c.save_cache(path string)!
+mut c.load_cache(path string)!
+laravel.module_manifests() []ModuleManifest
+
+mut app.remember[T](factory fn (mut Application) T) T
+mut app.forget[T]()
+mut app.rebind[T](service T)
+mut console := laravel.new_console() Console
+console.register(cmd ConsoleCommand)
+console.has(name string) bool
+console.names() []string
+mut console.run(mut app, name string, args []string)!
+```
+
+## Route Caching
+
+```v
+r.to_table() []string
+r.save_cache(path string)!int
+mut r.load_cache(path string)!int
+r.rehydrate(handlers map[string]HandlerFn) int
+laravel.route_cache_key(method, path string) string
+```
+
+## Validation Extras
+
+```v
+// extra built-ins: boolean | url | same:f | different:f | confirmed | regex:pat | nullable
+mut reg := laravel.new_rule_registry() RuleRegistry
+mut reg.register(name string, rule CustomRule)
+reg.validate(data, rules, custom map[string]string)!map[string]string
+laravel.flatten_nested(data map[string]map[string]string) map[string]string
+v.validate_nested(data, rules)!map[string]string
+```
+
+## Cache Stores
+
+```v
+mut fc := laravel.new_file_cache(dir string) FileCache
+fc.put(key, value string, seconds int)!
+fc.get(key string)?string
+mut tagged := laravel.new_tagged_cache(mut inner Cache, tag string) TaggedCache
+mut lck := laravel.new_cache_lock(mut inner Cache, key string, seconds int) CacheLock
+lck.acquire(owner string) bool
+lck.release(owner string) bool
+```
+
+## Events Bus
+
+```v
+mut bus := laravel.new_string_bus() StringBus
+bus.listen(name string, handler fn (&Application, string, string))
+bus.listen_wildcard(pattern string, handler fn (&Application, string, string))
+bus.dispatch(app &Application, name, payload string)
+bus.bridge_to_queue(mut queue Queue, name, payload string)
+```
+
+## Queue Jobs
+
+```v
+mut store := laravel.new_failed_job_store() FailedJobStore
+store.record(job_name, err string)
+mut batch := laravel.new_job_batch(name string) JobBatch
+batch.add(job Job) / batch.dispatch(mut queue) / batch.work_all(mut app)
+mut chain := laravel.new_job_chain() JobChain
+chain.then(job Job) JobChain / chain.dispatch(mut queue) / chain.run(mut app)
+mut limiter := laravel.new_rate_limiter(mut cache Cache) RateLimiter
+limiter.hit(key string, max int, window int) bool
+```
+
+## Auth Extras
+
+```v
+mut pr := laravel.new_password_resets(ttl int) PasswordResets
+pr.issue(user string) string / pr.verify(token)?string / pr.consume(token)?string
+mut ev := laravel.new_email_verifier(ttl int) EmailVerifier
+mut rm := laravel.new_remember_me() RememberMe
+```
+
+## ORM Extras
+
+```v
+mut s := laravel.new_schema(table string) Schema
+s.increments(name) / s.string(name) / s.boolean(name) / s.timestamps() / s.soft_deletes()
+s.to_sql() string / s.create(mut orm)!
+laravel.paginate[T](items []T, page, per_page int) Paginator[T]
+laravel.filter_items[T](items []T, pred fn (T) bool) []T
+mut hooks := laravel.new_model_hooks() ModelHooks
+hooks.on(table string, event ModelEvent, handler fn (&Application, string))
+mut f := laravel.new_factory(table string) Factory
+```
+
+## Mail / Filesystem / Notifications / Scheduler
+
+```v
+mut mailer := laravel.new_mailer_service(driver MailDriver) MailerService
+laravel.new_log_mailer(path string) LogMailer
+laravel.new_smtp_mailer(config SmtpConfig, fallback string) SmtpMailer
+mut fs := laravel.new_filesystem(root string) Filesystem
+fs.put/get/exists/delete/size(name string)
+mut s3 := laravel.new_s3_filesystem(config S3Config, local_root string) S3Filesystem
+mut db := laravel.new_database_channel() DatabaseChannel
+mut notifier := laravel.new_notifier(mut mail MailerService, mut db DatabaseChannel, mut bus StringBus)
+notifier.send(mut app, user string, notif Notification)!
+mut sched := laravel.new_scheduler() Scheduler
+sched.call/every_minute/hourly/daily(name string, task fn (mut Application))
+sched.run_due(mut app, force bool) []string
 ```
 
 ## Example Application

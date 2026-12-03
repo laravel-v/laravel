@@ -183,7 +183,9 @@ fn test_view_all() {
 	os.mkdir_all('resources/views') or {}
 	os.write_file('resources/views/hello.html', 'Hello {{name}} and {{ name }}') or {}
 	v := laravel.new_view()
-	assert v.render('hello.html', { 'name': 'V' }) == 'Hello V and V'
+	assert v.render('hello.html', {
+		'name': 'V'
+	}) == 'Hello V and V'
 }
 
 fn test_workflow_all() {
@@ -213,7 +215,8 @@ fn test_migration_all() {
 }
 
 fn test_openapi_all() {
-	routes := [laravel.Route{ method: 'GET', path: '/tasks' }, laravel.Route{ method: 'POST', path: '/tasks' }]
+	routes := [laravel.Route{ method: 'GET', path: '/tasks' },
+		laravel.Route{ method: 'POST', path: '/tasks' }]
 	out := laravel.openapi_json('Laravel V', routes)
 	assert out.contains('/tasks')
 	assert out.contains('get')
@@ -223,7 +226,9 @@ fn test_openapi_all() {
 fn test_inertia_all() {
 	mut app := laravel.new_application()
 	mut ctx := laravel.Context{ app: app }
-	res := laravel.inertia_response(mut ctx, 'Comp', { 'a': 'b' }, '/x')
+	res := laravel.inertia_response(mut ctx, 'Comp', {
+		'a': 'b'
+	}, '/x')
 	_ = res
 }
 

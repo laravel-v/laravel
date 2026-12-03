@@ -4,7 +4,7 @@ module laravel
 pub struct SQSQueue {
 	Queue
 pub mut:
-	region  string = 'us-east-1'
+	region    string = 'us-east-1'
 	queue_url string
 }
 

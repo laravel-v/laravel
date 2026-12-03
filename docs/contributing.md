@@ -7,8 +7,13 @@ Thanks for helping with Laravel V. Small, tested, well-formatted PRs land fastes
 ```sh
 v fmt -w .
 v -check main.v
+v vet .
 v test tests/
+v run benchmarks/suite.v
+v run tools/gen_docs.v
 ```
+
+CI (`.github/workflows/ci.yml`) runs format check (`v fmt -l`), `v vet`, type check, the full test suite, in-process benchmarks, and the docs build on every push and PR.
 
 1. Fork and branch from `main`.
 2. Make a focused change.
