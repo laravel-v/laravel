@@ -3,6 +3,7 @@ module providers
 import veb
 import laravel
 import app.models
+import listeners
 
 pub struct AppServiceProvider {}
 
@@ -23,6 +24,7 @@ pub fn (p AppServiceProvider) register(mut app laravel.Application) {
 pub fn (p AppServiceProvider) boot(mut app laravel.Application) {
 	mut router := app.mut_router()
 	router.register_middleware('auth', auth_middleware)
+	listeners.register(mut app)
 }
 
 fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {

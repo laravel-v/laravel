@@ -7,11 +7,31 @@ Every public symbol in module `laravel`, plus the example application surface. F
 ```v
 app := laravel.new_application() &Application
 app.bind[T](service T)
-svc := app.make[T]() T        // panics when unbound: 'service not bound: ...'
+svc := app.make[T]() &T        // shared heap ref; panics when unbound
 app.has[T]() bool
 mut r := app.mut_router() &Router
 mut app.register_provider(p ServiceProvider)
 mut app.boot()                // calls boot() on providers in order
+```
+
+## Options & Run (Laravel Go entry point)
+
+```v
+pub struct Routes {
+pub mut:
+    web      fn (app &Application) = default_routes
+    api      fn (app &Application) = default_routes
+    channels fn (app &Application) = default_routes
+    health   string = '/up'
+}
+pub struct Options {
+pub mut:
+    routes    Routes
+    providers []ServiceProvider
+    commands  []ConsoleCommand
+}
+laravel.run(bootstrap.options())   // serve $PORT/8080, or run a command
+laravel.health_check(mut ctx)      // '/up' handler shared by HTTP + console boot
 ```
 
 ```v
@@ -55,6 +75,8 @@ r.get(path, handler) / r.post / r.put / r.patch / r.delete
 r.add(method, path, handler, middleware []string)
 r.add_with(method, full_path, handler, middleware []string)
 r.group(prefix string, cb fn (mut RouterGroup))
+r.resource(path, index, show, store, update, destroy HandlerFn)  // CRUD set
+r.fallback(handler HandlerFn)          // unmatched requests (default: 404)
 r.dispatch(mut ctx Context) veb.Result
 r.routes() []Route
 ```

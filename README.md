@@ -30,7 +30,7 @@ Start with [Introduction](docs/index.md), then [Installation](docs/installation.
 | Database | [Database](docs/database.md) · [Migrations](docs/migrations.md) |
 | Tutorials | [Blog in 30 Min](docs/tutorial-blog.md) · [API + Auth](docs/tutorial-api-auth.md) · [Jobs & Queues](docs/tutorial-queues.md) · [Testing Guide](docs/tutorial-testing.md) |
 | Architecture | [Packages](docs/packages.md) · [PHP → V Migration](docs/migration-guide.md) · [Gap Analysis](docs/gap-analysis.md) |
-| Tools | [Testing](docs/testing.md) · [Artisan CLI](docs/artisan.md) · [API Reference](docs/api.md) · [Benchmarks](docs/benchmarks.md) |
+| Tools | [Testing](docs/testing.md) · [Artisan CLI](docs/artisan.md) · [API Reference](docs/api.md) · [Benchmarks](docs/benchmarks.md) · [Laravel Go Parity](docs/laravel-go-parity.md) |
 | Project | [Roadmap](docs/roadmap.md) · [Contributing](docs/contributing.md) |
 
 Docs site: `v run tools/gen_docs.v` → `site/*.html`
@@ -46,13 +46,20 @@ To measure locally: start the V app (`v run .`, port 8080) and the Rust bench se
 ```text
 laravel-v/
   app/            Controllers, models, providers
-  bootstrap/      Application bootstrap
+  bootstrap/      options() wiring + boot
+  commands/       Artisan commands + composition root
+  database/       Migrations, seeders, factories
   docs/           Laravel-style guides + API reference
+  events/         Typed events
+  handlers/       Function handlers
+  jobs/           Queued jobs
   laravel/        Framework core
-  routes/         Route definitions
-  tests/          V tests
+  listeners/      Event listeners
+  routes/         web.v, api.v, channels.v
+  services/       Application services
+  tests/          V tests (incl. feature/)
   tools/          Docs site generator
-  main.v          Entry point + CLI
+  main.v          Thin entry: laravel.run(bootstrap.options())
 ```
 
 Repository: https://github.com/laravel-v/laravel

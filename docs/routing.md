@@ -85,6 +85,43 @@ for route in app.mut_router().routes() {
 }
 ```
 
+## Resource Routes
+
+`resource()` registers the conventional CRUD routes for a path, mirroring
+Laravel's `Route::resource`. Handlers are passed explicitly — typically bound
+controller methods:
+
+```v
+c := controllers.TaskController{}
+r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)
+```
+
+| Method      | Path       | Handler |
+| ----------- | ---------- | ------- |
+| GET         | /tasks     | index   |
+| POST        | /tasks     | store   |
+| GET         | /tasks/:id | show    |
+| PUT / PATCH | /tasks/:id | update  |
+| DELETE      | /tasks/:id | destroy |
+
+Web, API, and channel routes live in separate files mirroring Laravel Go:
+`routes/web.v` (browser), `routes/api.v` (stateless `/api/*`),
+`routes/channels.v` (broadcasting auth). `bootstrap.options()` wires all
+three plus the `/up` health route.
+
+## Fallback Routes
+
+`fallback()` handles requests that match no route. Without it, unmatched
+requests get a 404:
+
+```v
+r.fallback(fn (mut ctx laravel.Context) veb.Result {
+    return ctx.not_found()
+})
+```
+
+## OpenAPI Generation
+
 `routes()` feeds directly into OpenAPI generation — see [OpenAPI](openapi.md).
 
 ```v

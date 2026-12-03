@@ -19,4 +19,6 @@ Thumbs.db
 storage/
 site/
 
-resources/
+# Test-generated view output; JS pages are source and tracked.
+resources/*
+!resources/js

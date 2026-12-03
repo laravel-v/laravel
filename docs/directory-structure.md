@@ -1,68 +1,75 @@
 # Directory Structure
 
-Laravel V mirrors Laravel's layout, adapted to V modules.
+Laravel V mirrors [Laravel Go's](https://github.com/laravel/go) layout,
+adapted to V's module system. The single deliberate divergence: Go's root
+`models/` package lives at `app/models/` here, because two directories both
+declaring `module models` would collide on import. Everything else maps 1:1.
 
 ```text
 my-app/
-  app/
-    controllers/task_controller.v   # HTTP handlers
-    models/task.v                   # ORM structs
-    providers/app_service_provider.v# Service bindings + middleware
+  main.v                        # Thin entry: laravel.run(bootstrap.options())
   bootstrap/
-    app.v                           # boot(), migrate(), seed()
-    providers.v                     # Provider registration notes
-  laravel/                          # Framework core (do not edit per-app)
-    application.v  router.v  orm.v  cache.v  validation.v
-    events.v  queue.v  auth.v  session.v  view.v  ...
+    app.v                       # options() + boot() + migrate() + seed()
   routes/
-    web.v                           # Route definitions
+    web.v                       # Browser routes (session, CSRF)
+    api.v                       # Stateless JSON routes under /api
+    channels.v                  # Broadcasting authorization
+  handlers/
+    welcome/show.v              # Plain handler functions (welcome.show)
+  app/
+    controllers/task_controller.v  # Struct handlers (alternative style)
+    models/task.v  post.v  user.v  # Plain ORM structs
+    providers/app_service_provider.v  # register() binds, boot() wires
+  jobs/send_welcome_email.v     # Queued structs with handle(mut app)
+  events/user_registered.v      # Typed event structs
+  listeners/send_welcome_email.v# register(mut app) subscriptions
+  commands/                     # ConsoleCommand structs + all() + boot_app()
+  services/stats.v              # Plain services via services.new(app)
+  database/
+    migrations/                 # Compiled-in schema builders, run_all()
+    seeders/                    # Starter data, run_all()
+    factories/                  # Pure test-data constructors
+  resources/
+    views/                      # {{ key }} templates
+    js/pages/                   # Inertia React pages (Welcome.tsx)
   tests/
-    *_test.v                        # v test suite
-  resources/views/                  # {{ key }} templates (created on demand)
-  storage/workflows/                # Workflow JSON state (created on demand)
-  public/build/                     # Built Vite assets + manifest.json
-  main.v                            # Entry point + artisan CLI
-  v.mod                             # Module name + version
+    feature/                    # Full-stack tests through real routes
+    *_test.v                    # Unit + fuzz suites
+  laravel/                      # Framework core (do not edit per-app)
+  storage/workflows/            # Durable workflow JSON state (created on demand)
+  public/build/                 # Built Vite assets + manifest.json
+  v.mod                         # Module name + version
 ```
 
-## The App Directory
+## Mapping to Laravel Go
 
-- `app/controllers/` — structs with handler methods. Each method takes `mut ctx laravel.Context` and returns `veb.Result`. See [Controllers](controllers.md).
-- `app/models/` — plain structs with ORM tags. See [Database](database.md).
-- `app/providers/` — `register()` binds services into the container; `boot()` registers middleware. See [Architecture](architecture.md).
+| Laravel Go | Laravel V | Notes |
+| ---------- | --------- | ----- |
+| `main.go` → `laravel.Run(bootstrap.Options())` | `main.v` → `laravel.run(bootstrap.options())` | Lowercase: V bans uppercase fn names |
+| `bootstrap/app.go` | `bootstrap/app.v` | `options()` returns `laravel.Options` |
+| `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | Same split, incl. `/up` health route |
+| `handlers/<res>/` | `handlers/<res>/` | Same; e.g. `handlers/welcome/show.v` |
+| `models/` | `app/models/` | Diverged (module-name collision); see above |
+| `jobs/`, `events/`, `listeners/` | Same | Same subscription/dispatch shape |
+| `commands/` | `commands/` | `ConsoleCommand` interface + `all()` registry |
+| `database/` | `database/` | `migrations`, `seeders`, `factories` |
+| `services/` | `services/` | `services.new(app)` instead of `services.From(ctx)` |
+| `tests/feature/` | `tests/feature/` | `test_request` instead of HTTP client |
 
-## The Bootstrap File
+## Composition Rule
 
-`bootstrap/app.v` owns application lifecycle:
+Only `bootstrap/` and `commands/` compose providers and routes:
+`commands.boot_app()` is the single composition root shared by HTTP,
+console, and tests, so the three can never drift apart. Nothing else imports
+`bootstrap`, and framework code (`laravel/`) never imports app code.
 
-```v
-pub fn boot() &laravel.Application {
-    app := laravel.new_application()
-    app.register_provider(providers.AppServiceProvider{})
-    app.boot()
-    routes.web(app)
-    return app
-}
-```
+## Handlers vs Controllers
 
-`migrate()` creates tables, `seed()` inserts sample data. Both are called by the CLI (`v run . migrate`).
-
-## The Routes Directory
-
-All HTTP routes live in `routes/web.v`:
-
-```v
-pub fn web(app &laravel.Application) {
-    mut r := app.mut_router()
-    r.get('/tasks', controllers.TaskController{}.index)
-    r.post('/tasks', controllers.TaskController{}.store)
-}
-```
-
-## The Framework Directory
-
-`laravel/` is the framework. Prefer its public API (`new_*`, `bind` / `make`, `Router`, `Context`) over reaching into internals. Full surface: [API Reference](api.md).
+`handlers/` holds plain functions — best for CRUD endpoints. `app/controllers/`
+holds structs with methods — best when behavior or state is shared. Both are
+first-class; `r.resource(...)` accepts bound controller methods. See
+[Controllers](controllers.md) and the `writing-laravel-v-apps` skill.
 
 ## Next Steps
 
-[Architecture](architecture.md) · [Routing](routing.md) · [Testing](testing.md)
+[Architecture](architecture.md) · [Routing](routing.md) · [Laravel Go Parity](laravel-go-parity.md) · [Testing](testing.md)

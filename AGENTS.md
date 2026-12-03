@@ -1,19 +1,117 @@
 # Laravel V Agent Guide
 
+Laravel V is a Laravel-inspired full-stack web framework for the
+[V programming language](https://vlang.io), modeled on the official
+[Laravel Go](https://github.com/laravel/go) framework. Batteries included:
+routing, validation, ORM, migrations, seeders, factories, queues, workflows,
+events, listeners, auth, policies, broadcasting, mail, notifications, cache,
+sessions, filesystem, Inertia, testing, and an artisan-style CLI.
+
+V constraints shape every API: **no global variables**, static typing,
+`Option`/`Result` types (`or {}` handling), and `v fmt` canonical style.
+Pinned toolchain for CI: stock V 0.5.2 prebuilt (`7647ce1`).
+
 ## Build and Test
 
 ```sh
-v -check main.v
-v test tests/
-v run .
+v -check main.v        # type check the whole app
+v vet .                # vet framework + app
+v test tests/          # full suite (includes tests/feature/)
+v run .                # serve on $PORT or 8080
+v run . <command>      # migrate | seed | queue:work | route:list | ... (see commands/)
 ```
 
-## Key Conventions
+Run `v fmt -w .` before committing. CI gates: `fmt -l` clean, `vet`, `-check`,
+`v test tests/`, in-process benchmarks, docs build.
 
-- Use `import laravel` and refer to framework types as `laravel.Application`.
-- Resolve services with `app.make[laravel.Service]()` or `app.mut_router()`.
-- Register service providers in `bootstrap/app.v`.
-- Add routes in `routes/web.v`.
-- Controllers use `mut ctx laravel.Context` and access services via `ctx.app`.
-- Run `v fmt -w .` before committing.
-```
+## Project Layout (Laravel Go adapted for V)
+
+Go's root packages map to V directories; two homes exist for history reasons:
+
+| Laravel Go | Laravel V | Notes |
+| ---------- | --------- | ----- |
+| `main.go` | `main.v` | Thin: only `laravel.run(bootstrap.options())` |
+| `bootstrap/app.go` (`Options()`) | `bootstrap/app.v` (`options()`) | Lowercase: V bans uppercase fn names |
+| `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | Same split |
+| `handlers/<res>/` | `handlers/<res>/` | Function handlers, e.g. `welcome.show` |
+| `models/` | `app/models/` | Single `models` module; avoids duplicate module names |
+| `jobs/` | `jobs/` | Structs with `handle(mut app)` implementing `laravel.Job` |
+| `events/`, `listeners/` | `events/`, `listeners/` | Typed events; `listeners.register(mut app)` in provider boot |
+| `commands/` | `commands/` | Structs implementing `laravel.ConsoleCommand`; listed in `commands.all()` |
+| `database/migrations, seeders, factories` | `database/migrations, seeders, factories` | Compiled into the binary; `run_all()` |
+| `resources/js/pages/` | `resources/js/pages/` | Inertia pages (`.tsx`) |
+| `tests/feature/` | `tests/feature/` | Full-stack tests through real routes |
+| `services/` | `services/` | Plain structs, `services.new(app)` — no container magic |
+
+Rule: only `bootstrap/` and `commands/` compose providers and routes
+(`commands.boot_app` is the single composition root). Nothing else imports
+`bootstrap`. Framework code (`laravel/`) never imports app code.
+
+## How To (copy these patterns)
+
+**Routes** (`routes/web.v`): `r.get/post/put/patch/delete(path, handler)`,
+`r.group('/prefix', fn (mut g laravel.RouterGroup) {...})`,
+`r.resource('/tasks', c.index, c.show, c.store, c.update, c.destroy)`,
+`r.fallback(handler)`. API routes in `routes/api.v` under `/api`; channel
+auth in `routes/channels.v`. Handlers: `fn (mut ctx laravel.Context) veb.Result`.
+
+**Handlers vs controllers**: `handlers/` holds plain functions
+(`pub fn show(mut ctx laravel.Context) veb.Result`); `app/controllers/` holds
+structs with methods. Both are supported; prefer `handlers/` for new
+resource endpoints, controllers when shared state/behavior helps.
+
+**Models** (`app/models/`): plain structs with `@[table: 'x']` and field
+attributes. Query via `app.make[laravel.ORM]()` (`all[T]`, `find[T]`,
+`save[T]`, `exec_raw`). Schema changes go in `database/migrations/` via the
+`Schema` builder (`new_schema` → `increments/string/boolean/timestamps` →
+`create(mut orm)`); seed data in `database/seeders/`; test objects via
+`database/factories/` constructors.
+
+**Container**: services are shared heap references — `app.make[T]()` returns
+`&T`; mutations are visible to every caller. Bind in provider `register()`,
+middleware/listeners in `boot()`. Facades (`app_cache(app)`, ...) return the
+same shared references. No globals, no singletons-by-magic.
+
+**Events/listeners/jobs**: define event struct in `events/`; subscribe in
+`listeners/*.v` via `evts.listen[MyEvent](on_my_event)` inside
+`pub fn register(mut app laravel.Application)`; provider boot calls
+`listeners.register(mut app)`. Jobs are structs with
+`handle(mut app laravel.Application)`; push with `queue.push(Job{...})`.
+
+**Validation**: `validator.validate(data, rules)` with pipe rules
+(`required|max:255|email|...`); returns the input map or an error.
+
+**Testing** (`tests/feature/`): boot with `bootstrap.boot()`, run migrations
+for non-provider tables, dispatch with
+`laravel.test_request(app, method, url, data)` /
+`test_request_with_headers(...)` — no network listener. Assert with
+`assert_status` / `assert_see`. Queue/event behavior: push/dispatch, then read
+back container state.
+
+## Common Pitfalls
+
+- V 0.5.2 (stock `7647ce1`) is stricter than newer toolchains: no map copies
+  (`m2 := m1` fails — use `.clone()`), `json2` lives in `x.json2` with explicit
+  options args, `sql` is a reserved identifier, `Database.connection` needs
+  `or {}`, bound method values must be passed directly as call args (storing
+  `f := c.index` then calling mis-compiles on 0.5.2).
+- Interface slices: build with `mut out := []Iface{}; out << Concrete{}` —
+  `[]Iface{Concrete{}}` literals do not parse on 0.5.2.
+- Function names are `snake_case` (`laravel.run`, `bootstrap.options`); only
+  types are `CamelCase`.
+- `v fmt` on newer toolchains re-sorts attributes; CI uses 0.5.2 output.
+  Keep edits formatted with the pinned toolchain when possible.
+- `resources/` output created by tests is git-ignored; never commit it.
+- Benchmark numbers live in `laravel-v/laravel-rust-bench`, not in READMEs.
+
+## Skills
+
+Focused guides live under `.agents/skills/`:
+
+- `writing-laravel-v-apps` — app structure, Options wiring, handlers, style
+- `database-and-models` — models, queries, migrations, seeders, factories
+- `validation-and-input` — rules, custom rules, nested validation
+- `auth-and-authorization` — session/token guards, abilities, policies
+- `queues-and-workflows` — jobs, durable workflows, events, schedule
+- `testing-laravel-v-apps` — feature tests, fakes, database refresh, mocks
+- `inertia-frontend` — Inertia pages, shared props, forms, Vite assets

@@ -13,9 +13,6 @@ pub fn (c TaskController) index(mut ctx laravel.Context) veb.Result {
 
 pub fn (c TaskController) store(mut ctx laravel.Context) veb.Result {
 	validator := ctx.app.make[laravel.Validator]()
-	if ctx.req.data.len > 255 {
-		return ctx.text('payload too large')
-	}
 	data := validator.validate({
 		'title': ctx.req.data
 	}, {
@@ -31,4 +28,48 @@ pub fn (c TaskController) store(mut ctx laravel.Context) veb.Result {
 		return ctx.server_error(err.msg())
 	}
 	return ctx.json(task)
+}
+
+pub fn (c TaskController) show(mut ctx laravel.Context) veb.Result {
+	id := ctx.param('id').int()
+	task := ctx.app.make[laravel.ORM]().find[models.Task](id) or {
+		return ctx.not_found()
+	}
+	return ctx.json(task)
+}
+
+pub fn (c TaskController) update(mut ctx laravel.Context) veb.Result {
+	id := ctx.param('id').int()
+	orm := ctx.app.make[laravel.ORM]()
+	orm.find[models.Task](id) or {
+		return ctx.not_found()
+	}
+	validator := ctx.app.make[laravel.Validator]()
+	data := validator.validate({
+		'title': ctx.req.data
+	}, {
+		'title': 'required|max:255'
+	}) or {
+		return ctx.text(err.msg())
+	}
+	title := (data['title'] or { '' }).replace("'", "''")
+	orm.exec_raw("update tasks set title = '${title}' where id = ${id}") or {
+		return ctx.server_error(err.msg())
+	}
+	updated := orm.find[models.Task](id) or {
+		return ctx.server_error(err.msg())
+	}
+	return ctx.json(updated)
+}
+
+pub fn (c TaskController) destroy(mut ctx laravel.Context) veb.Result {
+	id := ctx.param('id').int()
+	orm := ctx.app.make[laravel.ORM]()
+	orm.find[models.Task](id) or {
+		return ctx.not_found()
+	}
+	orm.exec_raw('delete from tasks where id = ${id}') or {
+		return ctx.server_error(err.msg())
+	}
+	return ctx.text('deleted')
 }

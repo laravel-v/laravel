@@ -1,6 +1,8 @@
 # Introduction
 
-Laravel V is a Laravel-inspired web framework for the [V programming language](https://vlang.io). It pairs V's fast compilation, memory safety, and `veb` web server with familiar Laravel concepts: routing, middleware, controllers, an Eloquent-like ORM, validation, caching, events, queues, authentication, and testing.
+Laravel V is a Laravel-inspired full-stack web framework for the [V programming language](https://vlang.io). It pairs V's fast compilation, memory safety, and `veb` web server with familiar Laravel concepts: routing, middleware, controllers, an Eloquent-like ORM, validation, caching, events, queues, authentication, and testing.
+
+It is modeled on the official [Laravel Go](https://github.com/laravel/go) framework: explicit `bootstrap.options()` wiring consumed by `laravel.run()`, `routes/web|api|channels` splits, `handlers/`, `jobs/`, `listeners/`, `commands/`, compiled-in migrations, and feature tests. See [Laravel Go Parity](laravel-go-parity.md) for the adoption checklist and deliberate V adaptations.
 
 If you know Laravel, you already know Laravel V. If you know V, you can be productive in minutes.
 

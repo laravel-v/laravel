@@ -18,7 +18,7 @@
 | `v run . route:clear` | Remove `storage/routes.cache` |
 | `v run . config:cache` | Write `storage/config.cache` defaults |
 | `v run . config:clear` | Remove `storage/config.cache` |
-| `v run . make:seeder Name` | Scaffold `database/seeds/name.sql` |
+| `v run . make:seeder Name` | Scaffold `database/seeders/name_seeder.v` |
 | `v run . new my-app` | Scaffold a new project directory |
 | `v run . mcp` | Start the MCP server on stdio |
 

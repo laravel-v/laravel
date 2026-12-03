@@ -22,12 +22,14 @@ pub:
 @[heap]
 pub struct Router {
 mut:
-	app        &Application = unsafe { nil }
-	routes     []Route
-	exact      map[string]map[string]int
-	middleware map[string]MiddlewareFn
-	prefix     string
-	group_mw   []string
+	app              &Application = unsafe { nil }
+	routes           []Route
+	exact            map[string]map[string]int
+	middleware       map[string]MiddlewareFn
+	prefix           string
+	group_mw         []string
+	fallback_handler HandlerFn = unsafe { nil }
+	has_fallback     bool
 }
 
 // new_router creates a router bound to an application.
@@ -192,6 +194,9 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 			}
 		}
 		return route.handler(mut ctx)
+	}
+	if r.has_fallback {
+		return r.fallback_handler(mut ctx)
 	}
 	return ctx.not_found()
 }
