@@ -19,6 +19,7 @@ pub:
 }
 
 // Router is Laravel V's runtime router.
+@[heap]
 pub struct Router {
 mut:
 	app        &Application = unsafe { nil }
@@ -60,15 +61,10 @@ pub fn (mut r Router) add(method string, path string, handler HandlerFn, middlew
 		middleware: mw
 	}
 	upper := method.to_upper()
-	if upper in r.exact {
-		mut by_method := r.exact[upper]
-		by_method[full_path] = r.routes.len - 1
-		r.exact[upper] = by_method
-	} else {
-		mut by_method := map[string]int{}
-		by_method[full_path] = r.routes.len - 1
-		r.exact[upper] = by_method
+	if upper !in r.exact {
+		r.exact[upper] = map[string]int{}
 	}
+	r.exact[upper][full_path] = r.routes.len - 1
 }
 
 pub fn (mut r Router) get(path string, handler HandlerFn) {
@@ -152,15 +148,10 @@ pub fn (mut r Router) add_with(method string, path string, handler HandlerFn, mi
 		middleware: middleware.clone()
 	}
 	upper := method.to_upper()
-	if upper in r.exact {
-		mut by_method := r.exact[upper]
-		by_method[full_path] = r.routes.len - 1
-		r.exact[upper] = by_method
-	} else {
-		mut by_method := map[string]int{}
-		by_method[full_path] = r.routes.len - 1
-		r.exact[upper] = by_method
+	if upper !in r.exact {
+		r.exact[upper] = map[string]int{}
 	}
+	r.exact[upper][full_path] = r.routes.len - 1
 }
 
 // dispatch resolves and runs a route.
@@ -169,8 +160,7 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 	path := request_path(ctx.req.url)
 	ctx.app = r.app
 	if method in r.exact {
-		by_method := r.exact[method]
-		if idx := by_method[path] {
+		if idx := r.exact[method][path] {
 			route := r.routes[idx]
 			for name in route.middleware {
 				if mw := r.middleware[name] {
@@ -221,7 +211,7 @@ pub fn new_app(application &Application) App {
 	}
 }
 
-@['/:path...'; get; post; put; patch; delete]
+@['/:path...'; delete; get; patch; post; put]
 pub fn (mut app App) handle(mut ctx Context, path string) veb.Result {
 	_ = path
 	return app.router.dispatch(mut ctx)

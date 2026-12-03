@@ -17,7 +17,8 @@ pub fn (mut d Database) add(name string, orm ORM) {
 }
 
 pub fn (d Database) connection(name string) ?ORM {
-	return d.connections[name]
+	res := d.connections[name] or { return none }
+	return res
 }
 
 pub fn (d Database) has(name string) bool {

@@ -50,15 +50,10 @@ pub fn (mut r Router) load_cache(path string) !int {
 			mw = parts[2].split(',')
 		}
 		r.routes << Route{ method: method, path: full_path, middleware: mw }
-		if method in r.exact {
-			mut by_method := r.exact[method]
-			by_method[full_path] = r.routes.len - 1
-			r.exact[method] = by_method
-		} else {
-			mut by_method := map[string]int{}
-			by_method[full_path] = r.routes.len - 1
-			r.exact[method] = by_method
+		if method !in r.exact {
+			r.exact[method] = map[string]int{}
 		}
+		r.exact[method][full_path] = r.routes.len - 1
 		n++
 	}
 	return n
@@ -78,15 +73,10 @@ pub fn (mut r Router) rehydrate(handlers map[string]HandlerFn) int {
 	// Rebuild exact map so dispatch sees the same rows.
 	r.exact = map[string]map[string]int{}
 	for idx, route in r.routes {
-		if route.method in r.exact {
-			mut by_method := r.exact[route.method]
-			by_method[route.path] = idx
-			r.exact[route.method] = by_method
-		} else {
-			mut by_method := map[string]int{}
-			by_method[route.path] = idx
-			r.exact[route.method] = by_method
+		if route.method !in r.exact {
+			r.exact[route.method] = map[string]int{}
 		}
+		r.exact[route.method][route.path] = idx
 	}
 	return n
 }

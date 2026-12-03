@@ -6,7 +6,7 @@ import app.providers
 import routes
 
 pub fn boot() &laravel.Application {
-	app := laravel.new_application()
+	mut app := laravel.new_application()
 	app.register_provider(providers.AppServiceProvider{})
 	app.boot()
 	routes.web(app)
@@ -15,14 +15,14 @@ pub fn boot() &laravel.Application {
 }
 
 pub fn migrate() {
-	app := boot()
+	mut app := boot()
 	mut orm := app.make[laravel.ORM]()
 	orm.create_table[models.Task]() or { panic(err) }
 	println('migrated')
 }
 
 pub fn seed() {
-	app := boot()
+	mut app := boot()
 	mut orm := app.make[laravel.ORM]()
 	orm.save[models.Task](models.Task{ title: 'Sample task' }) or { panic(err) }
 	println('seeded')

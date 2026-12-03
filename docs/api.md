@@ -26,13 +26,13 @@ pub interface ServiceProvider {
 All take `&Application` — no globals:
 
 ```v
-laravel.app_router(app) Router
-laravel.app_orm(app) ORM
-laravel.app_cache(app) Cache
-laravel.app_validator(app) Validator
-laravel.app_events(app) Events
-laravel.app_queue(app) Queue
-laravel.app_auth(app) Auth
+laravel.app_router(app) &Router
+laravel.app_orm(app) &ORM
+laravel.app_cache(app) &Cache
+laravel.app_validator(app) &Validator
+laravel.app_events(app) &Events
+laravel.app_queue(app) &Queue
+laravel.app_auth(app) &Auth
 ```
 
 ## Router
@@ -236,9 +236,10 @@ mut ws.listen()!
 ## Testing
 
 ```v
-laravel.test_request(app &Application, method, url, data string)!&veb.Context
-laravel.assert_status(ctx &veb.Context, expected int)
-laravel.assert_see(ctx &veb.Context, substr string)
+laravel.test_request(app &Application, method, url, data string)!&Context
+laravel.test_request_with_headers(app &Application, method, url, data string, headers map[string]string)!&Context
+laravel.assert_status(ctx &Context, expected int)
+laravel.assert_see(ctx &Context, substr string)
 laravel.assert_json_field(body, field, expected string)
 laravel.mock_service[T](mut app Application, service T)
 laravel.new_snapshot(dir string) Snapshot

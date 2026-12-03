@@ -2,6 +2,7 @@ module main
 
 import laravel
 import os
+import veb
 
 fn test_config_store_and_cache() {
 	mut c := laravel.new_config()
@@ -281,9 +282,9 @@ fn test_orm_extras() {
 	s.boolean('active')
 	s.timestamps()
 	s.soft_deletes()
-	sql := s.to_sql()
-	assert sql.contains('CREATE TABLE IF NOT EXISTS widgets')
-	assert sql.contains('deleted_at')
+	sql_text := s.to_sql()
+	assert sql_text.contains('CREATE TABLE IF NOT EXISTS widgets')
+	assert sql_text.contains('deleted_at')
 	mut orm := laravel.new_orm(':memory:') or { panic(err) }
 	s.create(mut orm) or { panic(err) }
 

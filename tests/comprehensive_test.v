@@ -159,10 +159,9 @@ fn test_router_all() {
 		})
 	})
 	r.get('/p/:id', fn (mut ctx laravel.Context) veb.Result { return ctx.text(ctx.param('id')) })
-	mut veb_app := laravel.new_app(app)
-	ctx := veb.render_request[laravel.App, laravel.Context](mut veb_app, http.Request{ method: .get, url: '/x' }) or { panic(err) }
+	ctx := laravel.test_request(app, 'GET', '/x', '') or { panic(err) }
 	assert ctx.res.body == 'ok'
-	ctx2 := veb.render_request[laravel.App, laravel.Context](mut veb_app, http.Request{ method: .get, url: '/p/42' }) or { panic(err) }
+	ctx2 := laravel.test_request(app, 'GET', '/p/42', '') or { panic(err) }
 	assert ctx2.res.body == '42'
 }
 
@@ -283,9 +282,8 @@ fn test_http_admin_auth() {
 	app := bootstrap.boot()
 	auth := app.make[laravel.Auth]()
 	token := auth.issue_token('user1')
-	mut h := http.new_header()
-	h.add(.authorization, 'Bearer ' + token)
-	mut veb_app := laravel.new_app(app)
-	ctx := veb.render_request[laravel.App, laravel.Context](mut veb_app, http.Request{ method: .get, url: '/admin/tasks', header: h }) or { panic(err) }
+	ctx := laravel.test_request_with_headers(app, 'GET', '/admin/tasks', '', {
+		'Authorization': 'Bearer ' + token
+	}) or { panic(err) }
 	assert ctx.res.body != 'Unauthorized'
 }

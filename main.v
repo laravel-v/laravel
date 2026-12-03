@@ -1,6 +1,6 @@
 module main
 
-import json2
+import x.json2
 import os
 import veb
 import mcp
@@ -158,7 +158,7 @@ fn run_mcp() {
 		description:  'Create a controller stub. Arguments: {"name":"Name"}'
 		input_schema: '{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
-		args := json2.decode[map[string]string](arguments) or { map[string]string{} }
+		args := json2.decode[map[string]string](arguments, json2.DecoderOptions{}) or { map[string]string{} }
 		name := args['name'] or { return error('name is required') }
 		os.mkdir_all('app/controllers') or {}
 		os.write_file('app/controllers/${name.to_lower()}_controller.v', 'module controllers\n\nimport laravel\n\npub struct ${name}Controller {}\n') or { return error(err.msg()) }
@@ -170,7 +170,7 @@ fn run_mcp() {
 		description:  'Create a model stub. Arguments: {"name":"Name"}'
 		input_schema: '{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
-		args := json2.decode[map[string]string](arguments) or { map[string]string{} }
+		args := json2.decode[map[string]string](arguments, json2.DecoderOptions{}) or { map[string]string{} }
 		name := args['name'] or { return error('name is required') }
 		os.mkdir_all('app/models') or {}
 		os.write_file('app/models/${name.to_lower()}.v', 'module models\n\npub struct ${name} {\npub mut:\n\tid int\n}\n') or { return error(err.msg()) }

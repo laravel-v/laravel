@@ -1,15 +1,14 @@
 module laravel
 
 import os
-import veb
 
 // assert_status fails the test when the response status differs.
-pub fn assert_status(ctx &veb.Context, expected int) {
+pub fn assert_status(ctx &Context, expected int) {
 	assert ctx.res.status_code == expected, 'expected status ${expected}, got ${ctx.res.status_code}: ${ctx.res.body}'
 }
 
 // assert_see fails when body does not contain substr.
-pub fn assert_see(ctx &veb.Context, substr string) {
+pub fn assert_see(ctx &Context, substr string) {
 	assert ctx.res.body.contains(substr), 'expected body to contain `${substr}`, got `${ctx.res.body}`'
 }
 

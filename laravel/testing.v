@@ -1,14 +1,29 @@
 module laravel
 
-import veb
 import net.http
 
-pub fn test_request(app &Application, method string, url string, data string) !&veb.Context {
-	mut veb_app := new_app(app)
-	mut req := http.Request{
+// test_request dispatches a request through the application router without
+// starting a network listener. It builds a Context directly (no veb test
+// server needed), so HTTP tests stay fast and deterministic.
+pub fn test_request(app &Application, method string, url string, data string) !&Context {
+	return test_request_with_headers(app, method, url, data, map[string]string{})
+}
+
+// test_request_with_headers is test_request plus custom request headers
+// (e.g. `{'Authorization': 'Bearer <token>'}`).
+pub fn test_request_with_headers(app &Application, method string, url string, data string, headers map[string]string) !&Context {
+	mut ctx := &Context{
+		app: app
+	}
+	ctx.req = http.Request{
 		method: http.method_from_str(method)
 		url:    url
 		data:   data
 	}
-	return veb.render_request[App, Context](mut veb_app, req)
+	for k, v in headers {
+		ctx.req.header.add_custom(k, v) or {}
+	}
+	mut router := app.mut_router()
+	router.dispatch(mut ctx)
+	return ctx
 }

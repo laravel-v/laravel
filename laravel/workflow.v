@@ -1,6 +1,6 @@
 module laravel
 
-import json2
+import x.json2
 import os
 
 // Workflow stores durable state in a JSON file.
@@ -61,11 +61,11 @@ pub fn (mut w Workflow) reset() {
 
 pub fn (mut w Workflow) save() {
 	os.mkdir_all('storage/workflows') or {}
-	os.write_file(w.path, json2.encode(w.state)) or { return }
+	os.write_file(w.path, json2.encode(w.state, json2.EncoderOptions{})) or { return }
 }
 
 pub fn (mut w Workflow) load() {
 	content := os.read_file(w.path) or { return }
-	decoded := json2.decode[map[string]string](content) or { return }
-	w.state = decoded
+	decoded := json2.decode[map[string]string](content, json2.DecoderOptions{}) or { return }
+	w.state = decoded.clone()
 }

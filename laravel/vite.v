@@ -1,9 +1,9 @@
 module laravel
 
-import json2
+import x.json2
 import os
 
-struct ViteManifestEntry {
+pub struct ViteManifestEntry {
 	file     string
 	src      string
 	is_entry bool
@@ -14,7 +14,7 @@ struct ViteManifestEntry {
 // vite_asset resolves an entry to its built asset URL.
 pub fn vite_asset(entry string) string {
 	manifest := os.read_file('public/build/manifest.json') or { return '/build/' + entry }
-	decoded := json2.decode[map[string]ViteManifestEntry](manifest) or { return '/build/' + entry }
+	decoded := json2.decode[map[string]ViteManifestEntry](manifest, json2.DecoderOptions{}) or { return '/build/' + entry }
 	if item := decoded[entry] {
 		return '/build/' + item.file
 	}

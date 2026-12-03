@@ -38,11 +38,13 @@ pub fn (mut app Application) bind[T](service T) {
 	app.services[key] = voidptr(heap)
 }
 
-// make resolves a service from the container.
-pub fn (app &Application) make[T]() T {
+// make resolves a service from the container and returns a reference to the
+// shared heap instance, so mutations are visible to every caller.
+// It panics when the service was never bound.
+pub fn (app &Application) make[T]() &T {
 	key := service_key[T]()
 	ptr := app.services[key] or { panic('service not bound: ${key}') }
-	return unsafe { *(&T(ptr)) }
+	return unsafe { &T(ptr) }
 }
 
 // register_provider registers a provider and calls Register.

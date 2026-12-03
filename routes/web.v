@@ -1,6 +1,7 @@
 module routes
 
 import laravel
+import veb
 import app.controllers
 
 pub fn web(app &laravel.Application) {
