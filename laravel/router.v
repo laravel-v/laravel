@@ -146,10 +146,9 @@ pub fn (mut r Router) add_with(method string, path string, handler HandlerFn, mi
 
 // dispatch resolves and runs a route.
 pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
-	method := ctx.req.method.str().to_upper()
+	method := ctx.req.method.str()
 	path := request_path(ctx.req.url)
 	ctx.app = r.app
-	ctx.params = map[string]string{}
 	key := method + ' ' + path
 	if idx := r.exact[key] {
 		route := r.routes[idx]
@@ -163,15 +162,16 @@ pub fn (mut r Router) dispatch(mut ctx Context) veb.Result {
 		}
 		return route.handler(mut ctx)
 	}
+	mut params := map[string]string{}
 	for route in r.routes {
 		if route.method != method {
 			continue
 		}
-		mut params := map[string]string{}
+		params.clear()
 		if !match_path_with_params(route.path, path, mut params) {
 			continue
 		}
-		ctx.params = params
+		ctx.params = params.clone()
 		for name in route.middleware {
 			if mw := r.middleware[name] {
 				ok, res := mw(mut ctx)
