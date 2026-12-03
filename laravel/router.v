@@ -221,6 +221,10 @@ pub fn (ctx &Context) param(name string) string {
 	return ctx.params[name] or { '' }
 }
 
+pub fn (r &Router) routes() []Route {
+	return r.routes.clone()
+}
+
 // helper functions
 
 fn normalize_path(path string) string {

@@ -86,6 +86,14 @@ pub fn (mut c Cache) flush() {
 	c.store.clear()
 }
 
+pub fn (c Cache) keys() []string {
+	mut out := []string{}
+	for k, _ in c.store {
+		out << k
+	}
+	return out
+}
+
 pub fn (c Cache) has(key string) bool {
 	if entry := c.store[key] {
 		if entry.expires_at > 0 && time.now().unix() > entry.expires_at {
