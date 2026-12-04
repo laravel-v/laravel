@@ -43,7 +43,7 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 
 #docsearch{margin-left:16px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:200px}
 @media(max-width:860px){#docsearch{display:none}}
-</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravel-v/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks"><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="installation.html" class="active">Installation</a><a href="directory-structure.html">Directory Structure</a><a href="deployment.html">Deployment</a><a href="migration-guide.html">PHP → V Migration</a><h4>Architecture</h4><a href="architecture.html">Architecture</a><a href="packages.html">Packages</a><h4>Basics</h4><a href="routing.html">Routing</a><a href="middleware.html">Middleware</a><a href="controllers.html">Controllers</a><a href="requests-responses.html">Requests & Responses</a><a href="views.html">Views</a><a href="validation.html">Validation</a><h4>Digging Deeper</h4><a href="cache.html">Cache</a><a href="events.html">Events</a><a href="queues.html">Queues</a><a href="sessions.html">Sessions</a><a href="workflows.html">Workflows</a><a href="scheduling.html">Scheduling</a><a href="mail.html">Mail</a><a href="filesystem.html">Filesystem</a><a href="notifications.html">Notifications</a><a href="frontend.html">Frontend</a><a href="openapi.html">OpenAPI</a><h4>Security</h4><a href="authentication.html">Authentication</a><a href="authorization.html">Authorization</a><h4>Database</h4><a href="database.html">Database</a><a href="migrations.html">Migrations</a><h4>Tutorials</h4><a href="tutorial-blog.html">Blog in 30 Min</a><a href="tutorial-api-auth.html">API + Auth</a><a href="tutorial-queues.html">Jobs & Queues</a><a href="tutorial-testing.html">Testing Guide</a><h4>Tools</h4><a href="testing.html">Testing</a><a href="artisan.html">Artisan CLI</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="contributing.html">Contributing</a><a href="gap-analysis.html">Gap Analysis</a></div></nav><main><h1>Installation</h1>
+</style></head><body><header><a class="brand" href="index.html">Laravel <span>V</span></a><span class="tag">Docs</span><span class="spacer"></span><input id="docsearch" type="search" placeholder="Search docs…" oninput="filterDocs(this.value)"><a class="nav" href="https://github.com/laravelv/laravel">GitHub</a><a class="nav" href="api.html">API</a></header><div class="layout"><nav id="sidenav"><div id="navlinks"><h4>Getting Started</h4><a href="index.html">Introduction</a><a href="installation.html" class="active">Installation</a><a href="directory-structure.html">Directory Structure</a><a href="deployment.html">Deployment</a><a href="migration-guide.html">PHP → V Migration</a><h4>Architecture</h4><a href="architecture.html">Architecture</a><a href="packages.html">Packages</a><h4>Basics</h4><a href="routing.html">Routing</a><a href="middleware.html">Middleware</a><a href="controllers.html">Controllers</a><a href="requests-responses.html">Requests & Responses</a><a href="views.html">Views</a><a href="validation.html">Validation</a><h4>Digging Deeper</h4><a href="cache.html">Cache</a><a href="events.html">Events</a><a href="queues.html">Queues</a><a href="sessions.html">Sessions</a><a href="workflows.html">Workflows</a><a href="scheduling.html">Scheduling</a><a href="mail.html">Mail</a><a href="filesystem.html">Filesystem</a><a href="notifications.html">Notifications</a><a href="frontend.html">Frontend</a><a href="openapi.html">OpenAPI</a><h4>Security</h4><a href="authentication.html">Authentication</a><a href="authorization.html">Authorization</a><h4>Database</h4><a href="database.html">Database</a><a href="migrations.html">Migrations</a><h4>Tutorials</h4><a href="tutorial-blog.html">Blog in 30 Min</a><a href="tutorial-api-auth.html">API + Auth</a><a href="tutorial-queues.html">Jobs & Queues</a><a href="tutorial-testing.html">Testing Guide</a><h4>Tools</h4><a href="testing.html">Testing</a><a href="artisan.html">Artisan CLI</a><a href="api.html">API Reference</a><a href="benchmarks.html">Benchmarks</a><h4>Project</h4><a href="roadmap.html">Roadmap</a><a href="contributing.html">Contributing</a><a href="gap-analysis.html">Gap Analysis</a></div></nav><main><h1>Installation</h1>
 <p>Create, configure, and run a Laravel V application in minutes.</p>
 <h2>Requirements</h2>
 <ul>
@@ -57,14 +57,14 @@ v -check main.v</code></pre>
 <h2>Creating a Project</h2>
 <p><strong>From the installer (recommended):</strong></p>
 <pre data-lang="sh"><code># Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
 cd my-app</code></pre>
 <pre data-lang="powershell"><code># Windows (PowerShell)
-$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravel-v/laravel/main/install.ps1).Content
+$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravelv/laravel/main/install.ps1).Content
 &amp; ([scriptblock]::Create($s)) my-app
 cd my-app</code></pre>
 <p><strong>From a source checkout:</strong></p>
-<pre data-lang="sh"><code>git clone https://github.com/laravel-v/laravel.git
+<pre data-lang="sh"><code>git clone https://github.com/laravelv/laravel.git
 cd laravel
 v run . new my-app
 cd my-app</code></pre>
@@ -81,11 +81,11 @@ cd my-app</code></pre>
 <p>Laravel V has no <code>.env</code> loader. Configuration is code:</p>
 <table><thead><tr><th></th><th>32671111109910111411032</th><th>3276111999711610511111032</th></tr></thead><tbody>
 <tr><td></td><td>324545454545454532</td><td>32454545454545454532</td></tr>
-<tr><td></td><td>3283101114118105991011153297110100329810511010010511010311532</td><td>329697112112471121141111181051001011141154797112112951151011141181059910195112114111118105100101114461189632</td></tr>
+<tr><td></td><td>3283101114118105991011153297110100329810511010010511010311532</td><td>32961121141111181051001011141154797112112951151011141181059910195112114111118105100101114461189632</td></tr>
 <tr><td></td><td>32661111111161151161149711211210511010332</td><td>329698111111116115116114971124797112112461189632409698111111116404196443296109105103114971161014041964432961151011011004041964132</td></tr>
 <tr><td></td><td>328211111711610111532</td><td>32961141111171161011154711910198461189632</td></tr>
-<tr><td></td><td>327711110010110811532</td><td>32969711211247109111100101108115479632</td></tr>
-<tr><td></td><td>326711111011611411110810810111411532</td><td>3296971121124799111110116114111108108101114115479632</td></tr>
+<tr><td></td><td>327711110010110811532</td><td>3296109111100101108115479632</td></tr>
+<tr><td></td><td>326711111011611411110810810111411532</td><td>3296104971101001081011141154711697115107479632</td></tr>
 </tbody></table>
 <p>The default provider binds everything the example needs:</p>
 <pre data-lang="v"><code>pub fn (p AppServiceProvider) register(mut app laravel.Application) {
