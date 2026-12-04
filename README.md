@@ -1,5 +1,7 @@
 # Laravel V
 
+[![CI](https://github.com/laravelv/laravel/actions/workflows/ci.yml/badge.svg)](https://github.com/laravelv/laravel/actions/workflows/ci.yml) [![Version](https://img.shields.io/github/v/tag/laravelv/laravel)](https://github.com/laravelv/laravel/releases)
+
 A Laravel-inspired web framework for the V programming language — familiar structure, explicit container, no globals.
 
 ```sh
@@ -68,3 +70,7 @@ laravelv/
 ```
 
 Repository: https://github.com/laravelv/laravel
+
+## License
+
+MIT — see [LICENSE](LICENSE).
