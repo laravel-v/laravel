@@ -18,7 +18,9 @@ Open `http://localhost:8080`. Run tests with `v test tests/`.
 
 ## Documentation
 
-Start with [Introduction](docs/index.md), then [Installation](docs/installation.md) and [Architecture](docs/architecture.md).
+**Browse the docs site: <https://laravelv.github.io/docs>** — same guides in Laravel Go structure with search, dark mode, and versioning.
+
+Start with [Introduction](docs/index.md), then [Installation](docs/installation.md) and [Architecture](docs/architecture.md). The bundled `docs/*.md` files are the version-matched source of the site.
 
 | Section | Pages |
 | ------- | ----- |
