@@ -1,7 +1,7 @@
 module routes
 
 import laravel
-import app.controllers
+import handlers.task
 
 // api registers the stateless JSON routes under `/api`, mirroring Laravel
 // Go's routes/api.go. No session middleware runs here; callers authenticate
@@ -9,7 +9,7 @@ import app.controllers
 pub fn api(mut r &laravel.Router, cfg &laravel.Config) {
 	_ = cfg
 	r.group('/api', fn (mut g laravel.RouterGroup) {
-		g.get('/tasks', controllers.tasks_index)
-		g.post('/tasks', controllers.tasks_store)
+		g.get('/tasks', task.index)
+		g.post('/tasks', task.store)
 	})
 }

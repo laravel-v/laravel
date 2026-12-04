@@ -1,26 +1,26 @@
-module controllers
+module task
 
 import veb
 import laravel
-import app.models
+import models
 
 // Task handlers are plain module functions — no controller struct, no
-// instantiation in route files. Each takes the request context and returns
-// a result, exactly like Laravel Go's handler functions:
+// instantiation in route files, mirroring Laravel Go's `handlers/`
+// packages. Each takes the request context and returns a result:
 //
 // ```v
-// r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
+// r.get_named('/tasks', task.index, 'tasks.index')
 // ```
 //
 // Handler signatures are compile-time checked: anything that is not
 // `fn (mut laravel.Context) veb.Result` fails the build at the route line.
 
-pub fn tasks_index(mut ctx laravel.Context) veb.Result {
+pub fn index(mut ctx laravel.Context) veb.Result {
 	tasks := ctx.orm().all[models.Task]()
 	return ctx.json(tasks)
 }
 
-pub fn tasks_store(mut ctx laravel.Context) veb.Result {
+pub fn store(mut ctx laravel.Context) veb.Result {
 	validator := ctx.validator()
 	data := validator.validate({
 		'title': ctx.req.data
@@ -44,7 +44,7 @@ pub fn tasks_store(mut ctx laravel.Context) veb.Result {
 	return ctx.json(task)
 }
 
-pub fn tasks_show(mut ctx laravel.Context) veb.Result {
+pub fn show(mut ctx laravel.Context) veb.Result {
 	id := (ctx.param('id') or { return ctx.not_found() }).int()
 	task := ctx.orm().find[models.Task](id) or {
 		return ctx.not_found()
@@ -52,7 +52,7 @@ pub fn tasks_show(mut ctx laravel.Context) veb.Result {
 	return ctx.json(task)
 }
 
-pub fn tasks_update(mut ctx laravel.Context) veb.Result {
+pub fn update(mut ctx laravel.Context) veb.Result {
 	id := (ctx.param('id') or { return ctx.not_found() }).int()
 	orm := ctx.orm()
 	orm.find[models.Task](id) or {
@@ -76,7 +76,7 @@ pub fn tasks_update(mut ctx laravel.Context) veb.Result {
 	return ctx.json(updated)
 }
 
-pub fn tasks_destroy(mut ctx laravel.Context) veb.Result {
+pub fn destroy(mut ctx laravel.Context) veb.Result {
 	id := (ctx.param('id') or { return ctx.not_found() }).int()
 	orm := ctx.orm()
 	orm.find[models.Task](id) or {

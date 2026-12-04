@@ -1,7 +1,7 @@
 module services
 
 import laravel
-import app.models
+import models
 
 // Services is the application's typed service layer, mirroring Laravel Go's
 // `services.Services`: plain structs built once at startup, read from the

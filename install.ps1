@@ -1,7 +1,7 @@
 param([string]$Name = "")
 
 if ([string]::IsNullOrWhiteSpace($Name)) {
-    Write-Host 'usage: $s = (Invoke-WebRequest https://raw.githubusercontent.com/laravel-v/laravel/main/install.ps1).Content; & ([scriptblock]::Create($s)) my-app'
+    Write-Host 'usage: $s = (Invoke-WebRequest https://raw.githubusercontent.com/laravelv/laravel/main/install.ps1).Content; & ([scriptblock]::Create($s)) my-app'
     exit 1
 }
 
@@ -15,7 +15,7 @@ if (Test-Path $Name) {
     exit 1
 }
 
-git clone --depth 1 https://github.com/laravel-v/laravel.git $Name
+git clone --depth 1 https://github.com/laravelv/laravel.git $Name
 Remove-Item -Recurse -Force "$Name\.git" -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force "$Name\site" -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force "$Name\storage" -ErrorAction SilentlyContinue

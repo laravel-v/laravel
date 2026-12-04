@@ -2,7 +2,7 @@ module providers
 
 import veb
 import laravel
-import app.models
+import models
 
 pub struct AppServiceProvider {}
 

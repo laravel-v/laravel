@@ -17,7 +17,7 @@ Audit snapshot that drove this upgrade. Kept as a record; status reflects the v0
 | Route caching | None | `save_cache/load_cache/rehydrate/to_table` |
 | Container caching | Manual bind only | `remember(factory)` singleton memoization |
 | Benchmarks | One HTTP script needing 2 servers | + in-process `benchmarks/suite.v` (router, container, validation, ORM) |
-| Results | 9862 req/s HTTP (baseline, V-vs-Go history now tracked in laravel-v/laravel-go-bench) | In-process: ~35k router disp/s, ~3.9M container/s, ~198k validation/s, ~200k ORM inserts/s; HTTP numbers published by bench CI |
+| Results | 9862 req/s HTTP (baseline, V-vs-Go history now tracked in laravelv/benchmark) | In-process: ~35k router disp/s, ~3.9M container/s, ~198k validation/s, ~200k ORM inserts/s; HTTP numbers published by bench CI |
 
 ## Features (missing → added)
 

@@ -21,13 +21,13 @@ v -check main.v
 
 ```sh
 # Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
 cd my-app
 ```
 
 ```powershell
 # Windows (PowerShell)
-$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravel-v/laravel/main/install.ps1).Content
+$s = (Invoke-WebRequest https://raw.githubusercontent.com/laravelv/laravel/main/install.ps1).Content
 & ([scriptblock]::Create($s)) my-app
 cd my-app
 ```
@@ -35,7 +35,7 @@ cd my-app
 **From a source checkout:**
 
 ```sh
-git clone https://github.com/laravel-v/laravel.git
+git clone https://github.com/laravelv/laravel.git
 cd laravel
 v run . new my-app
 cd my-app
@@ -67,11 +67,11 @@ Laravel V has no `.env` loader. Configuration is code:
 
 | Concern | Location |
 | ------- | -------- |
-| Services and bindings | `app/providers/app_service_provider.v` |
+| Services and bindings | `providers/app_service_provider.v` |
 | Bootstrapping | `bootstrap/app.v` (`boot()`, `migrate()`, `seed()`) |
 | Routes | `routes/web.v` |
-| Models | `app/models/` |
-| Controllers | `app/controllers/` |
+| Models | `models/` |
+| Controllers | `handlers/task/` |
 
 The default provider binds everything the example needs:
 

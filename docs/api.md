@@ -409,7 +409,7 @@ sched.run_due(mut app, force bool) []string
 | `bootstrap.migrate()` | Create `tasks` + `posts` tables + print `migrated` |
 | `bootstrap.seed()` | Insert sample task/post + print `seeded` |
 | `routes.web(mut r, cfg)` | `/`, named `/tasks` set, `/admin/*` group, declarative fallback |
-| `controllers.tasks_index / .tasks_store` | List as JSON / validate + save |
+| `task.index / task.store` | List as JSON / validate + save |
 | `models.Task{ id, title, completed, user_id }` | `@[table: 'tasks']`, `is_pending()` helper |
 
 Next: [Introduction](index.md) · [Testing](testing.md) · [Artisan CLI](artisan.md)

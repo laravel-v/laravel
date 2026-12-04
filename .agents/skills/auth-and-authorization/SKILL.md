@@ -8,7 +8,7 @@ Session/token guards, abilities, and policies (adapted from Laravel Go's
 - Token guard: `auth.issue_token(user)` / `auth.verify_token(token)` with
   `PasswordResets`, `EmailVerifier`, `RememberMe` support in `laravel/`.
 - Session guard: `auth.Session` middleware pattern (see
-  `app/providers/app_service_provider.v` `auth_middleware`), which reads
+  `providers/app_service_provider.v` `auth_middleware`), which reads
   `Authorization: Bearer <token>`, verifies, and sets `ctx.user`.
 - `models.CurrentUser{id, name, email}` carries identity; `is_guest()`
   means signed out.
@@ -18,7 +18,7 @@ Session/token guards, abilities, and policies (adapted from Laravel Go's
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.TaskController{}.index)
+    g.get('/tasks', task.index)
 })
 ```
 

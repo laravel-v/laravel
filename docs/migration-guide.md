@@ -36,7 +36,7 @@ Same verbs and groups; handlers are plain functions, never struct instances:
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.tasks_index)
+    g.get('/tasks', task.index)
 })
 ```
 

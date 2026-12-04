@@ -51,19 +51,20 @@ fn run_mcp() {
 	}) or { panic(err) }
 
 	server.add_tool(mcp.Tool{
-		name:         'make_controller'
-		description:  'Create a controller stub. Arguments: {"name":"Name"}'
+		name:         'make_handler'
+		description:  'Create a handler stub. Arguments: {"name":"Name"}'
 		input_schema: '{"type":"object","properties":{"name":{"type":"string"}},"required":["name"]}'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
 		args := json2.decode[map[string]string](arguments, json2.DecoderOptions{}) or {
 			map[string]string{}
 		}
 		name := args['name'] or { return error('name is required') }
-		os.mkdir_all('app/controllers') or {}
-		os.write_file('app/controllers/${name.to_lower()}_controller.v', 'module controllers\n\nimport laravel\n\npub struct ${name}Controller {}\n') or {
+		lower := name.to_lower()
+		os.mkdir_all('handlers/${lower}') or {}
+		os.write_file('handlers/${lower}/${lower}.v', "module ${lower}\n\nimport veb\nimport laravel\n\npub fn index(mut ctx laravel.Context) veb.Result {\n\treturn ctx.text('${name} index')\n}\n") or {
 			return error(err.msg())
 		}
-		return mcp.ToolResult{ content: mcp.text_content('created controller ${name}') }
+		return mcp.ToolResult{ content: mcp.text_content('created handler ${name}') }
 	}) or { panic(err) }
 
 	server.add_tool(mcp.Tool{
@@ -75,8 +76,8 @@ fn run_mcp() {
 			map[string]string{}
 		}
 		name := args['name'] or { return error('name is required') }
-		os.mkdir_all('app/models') or {}
-		os.write_file('app/models/${name.to_lower()}.v', 'module models\n\npub struct ${name} {\npub mut:\n\tid int\n}\n') or {
+		os.mkdir_all('models') or {}
+		os.write_file('models/${name.to_lower()}.v', 'module models\n\npub struct ${name} {\npub mut:\n\tid int\n}\n') or {
 			return error(err.msg())
 		}
 		return mcp.ToolResult{ content: mcp.text_content('created model ${name}') }
@@ -115,15 +116,15 @@ fn run_mcp() {
 		name:        'model_list'
 		description: 'List model files.'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
-		files := os.ls('app/models') or { []string{} }
+		files := os.ls('models') or { []string{} }
 		return mcp.ToolResult{ content: mcp.text_content(files.join('\n')) }
 	}) or { panic(err) }
 
 	server.add_tool(mcp.Tool{
 		name:        'controller_list'
-		description: 'List controller files.'
+		description: 'List handler modules.'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
-		files := os.ls('app/controllers') or { []string{} }
+		files := os.ls('handlers') or { []string{} }
 		return mcp.ToolResult{ content: mcp.text_content(files.join('\n')) }
 	}) or { panic(err) }
 

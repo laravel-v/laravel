@@ -26,15 +26,16 @@ Run `v fmt -w .` before committing. CI gates: `fmt -l` clean, `vet`, `-check`,
 
 ## Project Layout (Laravel Go adapted for V)
 
-Go's root packages map to V directories; two homes exist for history reasons:
+Go's root packages map 1:1 to V directories (V file names are `snake_case`,
+types stay `CamelCase`):
 
 | Laravel Go | Laravel V | Notes |
 | ---------- | --------- | ----- |
 | `main.go` | `main.v` | Thin: only `laravel.run(bootstrap.options())` |
 | `bootstrap/app.go` (`Options()`) | `bootstrap/app.v` (`options()`) | Lowercase: V bans uppercase fn names |
 | `routes/web.go, api.go, channels.go` | `routes/web.v, api.v, channels.v` | Same split |
-| `handlers/<res>/` | `handlers/<res>/` | Function handlers, e.g. `welcome.show` |
-| `models/` | `app/models/` | Single `models` module; avoids duplicate module names |
+| `handlers/<res>/` | `handlers/<res>/` | Plain handler fns, e.g. `welcome.show`, `task.index` |
+| `models/` | `models/` | Plain ORM structs in one `models` module |
 | `jobs/` | `jobs/` | Structs with `handle(mut app)` implementing `laravel.Job` |
 | `events/`, `listeners/` | `events/`, `listeners/` | Typed events; `listeners.register(mut app)` in provider boot |
 | `commands/` | `commands/` | Structs implementing `laravel.ConsoleCommand`; listed in `commands.all()` |
@@ -51,9 +52,13 @@ Rule: only `bootstrap/` and `commands/` compose providers and routes
 
 **Routes** (`routes/web.v`): route files are `pub fn web(mut r &laravel.Router, cfg &laravel.Config)` — router and config arrive as parameters, never via `app.mut_router()`. Verbs: `r.get/post/put/patch/delete(path, handler)`, named variants `r.get_named(path, handler, 'name')` (+ `put/post/patch/delete_named`), `r.group('/prefix', fn (mut g laravel.RouterGroup) {...})`, `r.fallback(laravel.not_found_handler)`. URL generation: `r.url_for('tasks.show', {'id': '7'})`. API routes in `routes/api.v` under `/api`; channel auth in `routes/channels.v`. Handlers: `fn (mut ctx laravel.Context) veb.Result` (compile-time checked at the route line).
 
-**Handlers vs controllers**: both are plain functions — `handlers/` holds page-level functions (`pub fn show(mut ctx laravel.Context) veb.Result`); `app/controllers/` holds per-resource verbs (`tasks_index`, `tasks_show`, `tasks_store`, ...). No controller structs, no instantiation in route files.
+**Handlers** (`handlers/<res>/`): plain functions per resource — page-level
+(`welcome.show`) and resource verbs (`task.index`, `task.show`,
+`task.store`, `task.update`, `task.destroy`). No structs, no instantiation
+in route files. Generate a new set with `v run . make:handler Name`
+(writes `handlers/<name>/`).
 
-**Models** (`app/models/`): plain structs with `@[table: 'x']` and field
+**Models** (`models/`): plain structs with `@[table: 'x']` and field
 attributes. Query via `app.make[laravel.ORM]()` (`all[T]`, `find[T]`,
 `save[T]`, `exec_raw`). Schema changes go in `database/migrations/` via the
 `Schema` builder (`new_schema` → `increments/string/boolean/timestamps` →
@@ -103,7 +108,7 @@ back container state.
 - `v fmt` on newer toolchains re-sorts attributes; CI uses 0.5.2 output.
   Keep edits formatted with the pinned toolchain when possible.
 - `resources/` output created by tests is git-ignored; never commit it.
-- Benchmark numbers live in `laravel-v/laravel-go-bench`, not in READMEs.
+- Benchmark numbers live in `laravelv/benchmark`, not in READMEs.
 
 ## Skills
 

@@ -14,7 +14,7 @@ jobs:
             echo "BENCH_DISPATCH_TOKEN not set; skipping."
             exit 0
           fi
-          gh api repos/laravel-v/laravel-go-bench/dispatches \
+          gh api repos/laravelv/benchmark/dispatches \
             -f event_type=laravel \
             -f client_payload[sha]="$GITHUB_SHA"
         env:

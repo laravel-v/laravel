@@ -1,7 +1,7 @@
 module bootstrap
 
 import laravel
-import app.providers
+import providers
 import commands
 import routes
 import listeners

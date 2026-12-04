@@ -3,15 +3,18 @@
 A Laravel-inspired web framework for the V programming language — familiar structure, explicit container, no globals.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
 cd my-app && v run .
 ```
 
 ```v
 // routes/web.v
-mut r := app.mut_router()
-r.get('/tasks', controllers.TaskController{}.index)
-r.post('/tasks', controllers.TaskController{}.store)
+import handlers.task
+
+pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
+    r.get('/tasks', task.index)
+    r.post('/tasks', task.store)
+}
 ```
 
 Open `http://localhost:8080`. Run tests with `v test tests/`.
@@ -39,24 +42,24 @@ Docs site: `v run tools/gen_docs.v` → `site/*.html`
 
 ## Performance
 
-Tracked continuously in [laravel-v/laravel-go-bench](https://github.com/laravel-v/laravel-go-bench) — CI re-runs `GET /` (20k requests, concurrency 200) against the latest `main` on every push and publishes requests/sec, duration, and RAM there. The Go side runs the official [Laravel Go](https://github.com/laravel/go) framework (`go.laravel.com`); methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026) (same route, same load, same machine).
+Tracked continuously in [laravelv/benchmark](https://github.com/laravelv/benchmark) — CI re-runs `GET /` (20k requests, concurrency 200) against the latest `main` on every push and publishes requests/sec, duration, and RAM there. The Go side runs the official [Laravel Go](https://github.com/laravel/go) framework (`go.laravel.com`); methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026) (same route, same load, same machine).
 
 To measure locally: start the V app (`v run .`, port 8080) and the Laravel Go bench server (`PORT=8000 go run ./benchmarks/go-server`), then run `v run benchmarks/bench.v`.
 
 ## Project Structure
 
 ```text
-laravel-v/
-  app/            Controllers, models, providers
+laravelv/
   bootstrap/      options() wiring + boot
   commands/       Artisan commands + composition root
   database/       Migrations, seeders, factories
   docs/           Laravel-style guides + API reference
   events/         Typed events
-  handlers/       Function handlers
+  handlers/       Function handlers (welcome, task, broadcast)
   jobs/           Queued jobs
-  laravel/        Framework core
   listeners/      Event listeners
+  models/         ORM models (Task, Post, CurrentUser)
+  providers/      App service providers
   routes/         web.v, api.v, channels.v
   services/       Application services
   tests/          V tests (incl. feature/)
@@ -64,4 +67,4 @@ laravel-v/
   main.v          Thin entry: laravel.run(bootstrap.options())
 ```
 
-Repository: https://github.com/laravel-v/laravel
+Repository: https://github.com/laravelv/laravel

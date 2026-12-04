@@ -1,7 +1,7 @@
 module routes
 
 import laravel
-import app.controllers
+import handlers.task
 import handlers.welcome
 
 // web registers the browser routes (session, CSRF), mirroring Laravel Go's
@@ -11,15 +11,15 @@ import handlers.welcome
 pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
 	_ = cfg
 	r.get('/', welcome.show)
-	r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
-	r.get_named('/tasks/:id', controllers.tasks_show, 'tasks.show')
-	r.post('/tasks', controllers.tasks_store)
-	r.put('/tasks/:id', controllers.tasks_update)
-	r.patch('/tasks/:id', controllers.tasks_update)
-	r.delete('/tasks/:id', controllers.tasks_destroy)
+	r.get_named('/tasks', task.index, 'tasks.index')
+	r.get_named('/tasks/:id', task.show, 'tasks.show')
+	r.post('/tasks', task.store)
+	r.put('/tasks/:id', task.update)
+	r.patch('/tasks/:id', task.update)
+	r.delete('/tasks/:id', task.destroy)
 	r.group('/admin', fn (mut g laravel.RouterGroup) {
 		g.middleware('auth')
-		g.get('/tasks', controllers.tasks_index)
+		g.get('/tasks', task.index)
 	})
 	r.fallback(laravel.not_found_handler)
 }

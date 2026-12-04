@@ -3,28 +3,29 @@ module commands
 import os
 import laravel
 
-pub struct MakeControllerCommand {}
+pub struct MakeHandlerCommand {}
 
-pub fn (c MakeControllerCommand) name() string {
-	return 'make:controller'
+pub fn (c MakeHandlerCommand) name() string {
+	return 'make:handler'
 }
 
-pub fn (c MakeControllerCommand) description() string {
-	return 'Create a controller stub in app/controllers.'
+pub fn (c MakeHandlerCommand) description() string {
+	return 'Create a handler stub in handlers/<name>.'
 }
 
-pub fn (c MakeControllerCommand) handle(mut app laravel.Application, args []string) {
+pub fn (c MakeHandlerCommand) handle(mut app laravel.Application, args []string) {
 	_ = app
 	if args.len < 1 {
-		println('usage: make:controller Name')
+		println('usage: make:handler Name')
 		return
 	}
 	name := args[0]
-	os.mkdir_all('app/controllers') or {}
-	os.write_file('app/controllers/${name.to_lower()}_controller.v', 'module controllers\n\nimport laravel\n\npub struct ${name}Controller {}\n') or {
+	lower := name.to_lower()
+	os.mkdir_all('handlers/${lower}') or {}
+	os.write_file('handlers/${lower}/${lower}.v', "module ${lower}\n\nimport veb\nimport laravel\n\npub fn index(mut ctx laravel.Context) veb.Result {\n\treturn ctx.text('${name} index')\n}\n") or {
 		panic(err)
 	}
-	println('created controller ${name}')
+	println('created handler ${name}')
 }
 
 pub struct MakeModelCommand {}
@@ -34,7 +35,7 @@ pub fn (c MakeModelCommand) name() string {
 }
 
 pub fn (c MakeModelCommand) description() string {
-	return 'Create a model stub in app/models.'
+	return 'Create a model stub in models.'
 }
 
 pub fn (c MakeModelCommand) handle(mut app laravel.Application, args []string) {
@@ -44,8 +45,8 @@ pub fn (c MakeModelCommand) handle(mut app laravel.Application, args []string) {
 		return
 	}
 	name := args[0]
-	os.mkdir_all('app/models') or {}
-	os.write_file('app/models/${name.to_lower()}.v', 'module models\n\npub struct ${name} {\npub mut:\n\tid int\n}\n') or {
+	os.mkdir_all('models') or {}
+	os.write_file('models/${name.to_lower()}.v', 'module models\n\npub struct ${name} {\npub mut:\n\tid int\n}\n') or {
 		panic(err)
 	}
 	println('created model ${name}')

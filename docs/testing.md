@@ -17,7 +17,7 @@ v test tests/http_test.v # one file
 import laravel
 import bootstrap
 
-fn test_tasks_index() {
+fn test_task_index() {
     app := bootstrap.boot()
     ctx := laravel.test_request(app, 'GET', '/tasks', '') or {
         assert false, err.msg()

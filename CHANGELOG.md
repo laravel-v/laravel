@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Go-parity layout (Laravel Go has no `app/`): `app/models/` →
+  top-level `models/`, `app/controllers/` → `handlers/task/` (plain
+  `task.index/show/store/update/destroy` fns), `app/providers/` →
+  top-level `providers/`; `bootstrap/providers.v` stub and `app/app.v`
+  removed. `make:controller` → `make:handler` (writes
+  `handlers/<name>/`), generators/MCP tools scan the new paths.
+  `public/favicon.ico` + `storage/` skeleton (`.gitignore` stubs) added.
+  Org rename fallout fixed everywhere: `laravel-v/*` → `laravelv/*`,
+  bench repo `laravel-go-bench` → `benchmark`, CI pins
+  `laravelv/framework@v0.4.0`. All gates green: `fmt -l`, `vet`,
+  `-check`, 11/11 `tests/`, in-process bench, docs build.
 - Explicit dependencies over container reach-in: typed `ctx` accessors
   (`ctx.orm()/.cache()/.validator()/.events()/.queue()/.auth()/.config()/.router()`),
   `ctx.param()` returns `?string`, middleware declared in `Options.middleware`

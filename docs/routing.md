@@ -10,14 +10,14 @@ the router and the config — mirroring Laravel Go's `func Web(route
 module routes
 
 import laravel
-import app.controllers
+import handlers.task
 import handlers.welcome
 
 pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
     _ = cfg
     r.get('/', welcome.show)
-    r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
-    r.post('/tasks', controllers.tasks_store)
+    r.get_named('/tasks', task.index, 'tasks.index')
+    r.post('/tasks', task.store)
 }
 ```
 
@@ -43,8 +43,8 @@ module functions qualify directly, and a mismatched signature fails the
 build at the route line — compile-time checked, unlike string-based routing:
 
 ```v
-r.get('/tasks', controllers.tasks_index)
-r.post('/tasks', controllers.tasks_store)
+r.get('/tasks', task.index)
+r.post('/tasks', task.store)
 ```
 
 For explicit method lists or middleware, use `add`:
@@ -83,8 +83,8 @@ Name a route with a `*_named` variant, then build URLs with `url_for`
 (no string concatenation in handlers and views):
 
 ```v
-r.get_named('/posts/:post', controllers.tasks_show, 'posts.show')
-r.post_named('/posts', controllers.tasks_store, 'posts.store')
+r.get_named('/posts/:post', task.show, 'posts.show')
+r.post_named('/posts', task.store, 'posts.store')
 
 url := r.url_for('posts.show', {'post': '42'}) // '/posts/42'
 ```
@@ -106,7 +106,7 @@ Groups share a prefix and middleware. They nest, with children inheriting both:
 ```v
 r.group('/admin', fn (mut g laravel.RouterGroup) {
     g.middleware('auth')
-    g.get('/tasks', controllers.tasks_index)
+    g.get('/tasks', task.index)
     g.group('/v1', fn (mut v1 laravel.RouterGroup) {
         v1.get('/stats', stats_handler) // → /admin/v1/stats
     })
@@ -141,12 +141,12 @@ Prefer explicit routes (five lines read better than one magic call, and each
 line can carry its own name):
 
 ```v
-r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
-r.post('/tasks', controllers.tasks_store)
-r.get_named('/tasks/:id', controllers.tasks_show, 'tasks.show')
-r.put('/tasks/:id', controllers.tasks_update)
-r.patch('/tasks/:id', controllers.tasks_update)
-r.delete('/tasks/:id', controllers.tasks_destroy)
+r.get_named('/tasks', task.index, 'tasks.index')
+r.post('/tasks', task.store)
+r.get_named('/tasks/:id', task.show, 'tasks.show')
+r.put('/tasks/:id', task.update)
+r.patch('/tasks/:id', task.update)
+r.delete('/tasks/:id', task.destroy)
 ```
 
 `r.resource(path, index, show, store, update, destroy)` remains for

@@ -5,7 +5,7 @@ HTTP assertions, database isolation, mocks, and snapshots.
 ## 1. HTTP Tests
 
 ```v
-fn test_tasks_index() {
+fn test_task_index() {
     app := bootstrap.boot()
     ctx := laravel.test_request(app, 'GET', '/tasks', '') or {
         assert false, err.msg()

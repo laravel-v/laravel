@@ -1,7 +1,7 @@
 module main
 
 import laravel
-import app.models
+import models
 
 fn test_orm() {
 	mut orm := laravel.new_orm(':memory:') or { panic(err) }

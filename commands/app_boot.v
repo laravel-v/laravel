@@ -1,7 +1,7 @@
 module commands
 
 import laravel
-import app.providers
+import providers
 import routes
 import listeners
 
@@ -40,7 +40,7 @@ pub fn all() []laravel.ConsoleCommand {
 	out << RouteClearCommand{}
 	out << ConfigCacheCommand{}
 	out << ConfigClearCommand{}
-	out << MakeControllerCommand{}
+	out << MakeHandlerCommand{}
 	out << MakeModelCommand{}
 	out << MakeSeederCommand{}
 	out << McpCommand{}

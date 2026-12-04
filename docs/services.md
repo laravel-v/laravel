@@ -33,7 +33,7 @@ are read through typed `ctx.*` accessors; `Services` is for *your* code
 ## Reading services in handlers
 
 ```v
-pub fn tasks_index(mut ctx laravel.Context) veb.Result {
+pub fn index(mut ctx laravel.Context) veb.Result {
     stats := services.from(ctx).stats
     tasks := ctx.orm().all[models.Task]()
     return ctx.json(tasks)

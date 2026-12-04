@@ -1,7 +1,7 @@
 module seeders
 
 import laravel
-import app.models
+import models
 
 // seed_tasks inserts the starter task. Seeders run from the `seed` command
 // and from tests via `seeders.seed_tasks(mut orm)`.

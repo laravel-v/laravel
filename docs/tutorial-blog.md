@@ -6,7 +6,7 @@ Routing, controllers, models, validation, and views — one feature at a time.
 
 ```sh
 v run . new blog && cd blog
-v run . make:controller Post
+v run . make:handler Post
 v run . make:model Post
 v run . make:seeder Posts
 ```

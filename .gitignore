@@ -16,7 +16,14 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Runtime storage (skeleton .gitignore stubs are tracked)
 storage/
+
+# Vite build output (mirrors Laravel Go's /public/build, /public/hot)
+public/build/
+public/hot
+
 site/
 
 # Test-generated view output; JS pages are source and tracked.

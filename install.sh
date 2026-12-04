@@ -3,7 +3,7 @@ set -euo pipefail
 
 NAME="${1:-}"
 if [ -z "$NAME" ]; then
-  echo "usage: curl -fsSL https://raw.githubusercontent.com/laravel-v/laravel/main/install.sh | bash -s -- my-app"
+  echo "usage: curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app"
   exit 1
 fi
 
@@ -12,7 +12,7 @@ if ! command -v git >/dev/null 2>&1; then
   exit 1
 fi
 
-REPO="https://github.com/laravel-v/laravel.git"
+REPO="https://github.com/laravelv/laravel.git"
 if [ -e "$NAME" ]; then
   echo "destination '$NAME' already exists"
   exit 1

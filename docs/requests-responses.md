@@ -5,7 +5,8 @@
 ## Accessing the Request
 
 ```v
-fn (c TaskController) show(mut ctx laravel.Context) veb.Result {
+// handlers/task/task.v
+pub fn show(mut ctx laravel.Context) veb.Result {
     id   := ctx.param('id')          // /tasks/:id
     body := ctx.req.data             // raw request body
     auth := ctx.get_custom_header('Authorization') or { '' }

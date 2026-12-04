@@ -1,6 +1,6 @@
 module factories
 
-import app.models
+import models
 
 // new_task builds a Task for tests and seeders without touching the DB.
 // Pass explicit fields to override the defaults:

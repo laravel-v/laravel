@@ -11,9 +11,9 @@ bootstrap/app.v         # options() + boot() + migrate() + seed()
 routes/web.v            # browser routes (session, CSRF)
 routes/api.v            # stateless JSON under /api
 routes/channels.v       # broadcasting auth
-handlers/<res>/        # plain handler functions
-app/models/            # plain ORM structs (Home of models; see note)
-app/controllers/       # plain per-resource verbs (tasks_index, tasks_show, ...)
+handlers/<res>/        # plain handler functions (welcome.show, task.index, ...)
+models/                # plain ORM structs (single models module)
+providers/             # app service providers (register/bind services)
 jobs/                   # queued structs with handle(mut app)
 events/ + listeners/    # typed events; listeners.register(mut app)
 commands/               # ConsoleCommand structs, listed in all()
@@ -23,9 +23,9 @@ resources/js/pages/     # Inertia .tsx pages
 tests/feature/          # full-stack tests through real routes
 ```
 
-`models/` lives at `app/models/` (not the repo root): two directories both
-declaring `module models` would collide on import. This is the one deliberate
-layout divergence from Laravel Go — see `docs/laravel-go-parity.md`.
+The layout maps 1:1 to [Laravel Go](https://github.com/laravel/go) — root
+`models/`, `handlers/<res>/`, `providers/` — with V naming (`snake_case`
+files, `CamelCase` types). See `docs/laravel-go-parity.md`.
 
 ## Wiring (bootstrap/options)
 
@@ -63,16 +63,19 @@ interface slices with append, never `[]Iface{C{}}` literals (0.5.2 parser).
 
 Route files are `pub fn web(mut r &laravel.Router, cfg &laravel.Config)` —
 the router and config are injected; route files never call `app.mut_router()`.
-Handlers are plain functions (`handlers/` page functions,
-`app/controllers/` resource verbs); no structs, no instantiation:
+Handlers are plain functions (`handlers/` page functions and per-resource
+verbs like `task.index`, `task.store`); no structs, no instantiation:
 
 ```v
 // routes/web.v
+import handlers.task
+import handlers.welcome
+
 pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
     _ = cfg
     r.get('/', welcome.show)
-    r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
-    r.post('/tasks', controllers.tasks_store)
+    r.get_named('/tasks', task.index, 'tasks.index')
+    r.post('/tasks', task.store)
     r.fallback(laravel.not_found_handler)
 }
 ```

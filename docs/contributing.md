@@ -24,7 +24,7 @@ CI (`.github/workflows/ci.yml`) runs format check (`v fmt -l`), `v vet`, type ch
 ## Standards
 
 - `v fmt -w` on every V file you touch; confirm `v fmt -l` is clean.
-- Keep changes consistent with the existing module layout (`laravel/`, `app/`, `routes/`, `bootstrap/`).
+- Keep changes consistent with the existing module layout (`models/`, `providers/`, `routes/`, `bootstrap/`).
 - Prefer explicit container bindings over globals.
 - Update docs (`docs/*.md`) alongside user-visible changes.
 - Re-run `benchmarks/bench.v` if you touch hot paths and refresh [Benchmarks](benchmarks.md).

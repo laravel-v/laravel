@@ -5,7 +5,7 @@ import bootstrap
 import jobs
 import events
 import services
-import app.models
+import models
 import database.factories
 import database.migrations
 import database.seeders

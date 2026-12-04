@@ -32,7 +32,7 @@ Batteries-included but explicit: Laravel-style ergonomics, V-style safety, no gl
 - Durable Redis / SQS queue execution (descriptors exist, execution is in-memory)
 - Real SMTP delivery and S3 HTTP backend (config + log/local surfaces exist)
 - Docker-based database testing, Blade-equivalent engine
-- Repository split (`laravel-v/orm`, `…/auth`, `…/queue`, …) once a module needs its own cadence — see [Packages](packages.md)
+- Repository split (`laravelv/orm`, `…/auth`, `…/queue`, …) once a module needs its own cadence — see [Packages](packages.md)
 
 ## In Progress
 

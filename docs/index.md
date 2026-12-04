@@ -9,14 +9,14 @@ If you know Laravel, you already know Laravel V. If you know V, you can be produ
 ```v
 // routes/web.v
 pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
-    r.get_named('/tasks', controllers.tasks_index, 'tasks.index')
-    r.post('/tasks', controllers.tasks_store)
+    r.get_named('/tasks', task.index, 'tasks.index')
+    r.post('/tasks', task.store)
 }
 ```
 
 ```v
-// app/controllers/task_controller.v
-pub fn tasks_index(mut ctx laravel.Context) veb.Result {
+// handlers/task/task.v
+pub fn index(mut ctx laravel.Context) veb.Result {
     tasks := ctx.orm().all[models.Task]()
     return ctx.json(tasks)
 }
@@ -24,7 +24,7 @@ pub fn tasks_index(mut ctx laravel.Context) veb.Result {
 
 ## Why Laravel V?
 
-- **Familiar structure** — `app/`, `bootstrap/`, `routes/`, `tests/` with service providers, facades, and artisan-style CLI.
+- **Familiar structure** — `models/`, `handlers/`, `providers/`, `bootstrap/`, `routes/`, `tests/` with service providers, facades, and artisan-style CLI.
 - **Explicit, not magical** — No globals. Services are bound once in providers and read through typed accessors (`ctx.orm()`, `ctx.cache()`, ...) — no string keys, no runtime lookups in app code.
 - **Batteries included** — Router, SQLite ORM, migrations, validation, cache, events, queues, auth tokens, sessions, gates, views, workflows, OpenAPI, and WebSockets out of the box.
 - **Fast and safe** — Static typing, no hidden runtime, `-prod` builds serving ~9k req/s in benchmarks.
@@ -49,7 +49,7 @@ pub fn tasks_index(mut ctx laravel.Context) veb.Result {
 | [Services](services.md) | `Services` struct, `services.from(ctx)`, explicit job dependencies |
 | [Artisan CLI](artisan.md) | `migrate`, `seed`, `make:*`, `queue:work`, MCP tools |
 | [Frontend](frontend.md) | Views, `asset()` / `mix()` / Vite helpers, Inertia, WebSockets |
-| [Framework](framework.md) | The reusable `laravel` module (`laravel-v/framework`): install, pin, versioning |
+| [Framework](framework.md) | The reusable `laravel` module (`laravelv/framework`): install, pin, versioning |
 
 ## Next Steps
 

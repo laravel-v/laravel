@@ -20,10 +20,10 @@ jobs:
           if [ -x "$HOME/vlang/v/v" ]; then echo "$HOME/vlang/v" >> "$GITHUB_PATH"; else echo "$HOME/vlang" >> "$GITHUB_PATH"; fi
       - name: Check V
         run: v version
-      - name: Install laravel-v/framework
+      - name: Install laravelv/framework
         run: |
           rm -rf "$HOME/.vmodules/laravel"
-          git clone https://github.com/laravel-v/framework "$HOME/.vmodules/laravel"
+          git clone https://github.com/laravelv/framework "$HOME/.vmodules/laravel"
           git -C "$HOME/.vmodules/laravel" checkout v0.4.0
       - name: Format check
         run: v fmt -l .

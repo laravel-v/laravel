@@ -4,7 +4,7 @@ Throughput comparison between Laravel V and the official [Laravel Go](https://gi
 
 ## Head-to-Head (Laravel V vs Laravel Go)
 
-Numbers live in [laravel-v/laravel-go-bench](https://github.com/laravel-v/laravel-go-bench): CI re-runs `GET /` (20,000 requests, concurrency 200, 1,000 warmup requests) against the latest `main` on every push to either repo and publishes requests/sec, duration, and RAM there.
+Numbers live in [laravelv/benchmark](https://github.com/laravelv/benchmark): CI re-runs `GET /` (20,000 requests, concurrency 200, 1,000 warmup requests) against the latest `main` on every push to either repo and publishes requests/sec, duration, and RAM there.
 
 ## In-Process Suite (v0.2.0)
 
@@ -30,7 +30,7 @@ v run benchmarks/suite.v                 # in-process: no servers needed
 ```
 
 `benchmarks/go-server/` is the same minimal `go.laravel.com` app the
-[bench repo](https://github.com/laravel-v/laravel-go-bench) builds in CI
+[bench repo](https://github.com/laravelv/benchmark) builds in CI
 (`CGO_ENABLED=0 go build`), kept here so the head-to-head can be reproduced
 without cloning another repo. Port selection is via `PORT` (Go side) and the
 app default (V side, 8080).

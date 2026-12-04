@@ -5,7 +5,7 @@ Models, queries, relationships, migrations, seeders, and factories
 
 ## Models
 
-Plain structs in `app/models/` — no base class:
+Plain structs in `models/` — no base class:
 
 ```v
 @[table: 'posts']
@@ -17,7 +17,7 @@ pub mut:
 }
 ```
 
-`CurrentUser` (`app/models/user.v`) is the authenticated user carried by the
+`CurrentUser` (`models/user.v`) is the authenticated user carried by the
 session guard; `is_guest()` reports signed-out state.
 
 ## Queries

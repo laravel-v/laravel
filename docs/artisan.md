@@ -9,8 +9,8 @@
 | `v run .` | Serve on `:8080` |
 | `v run . migrate` | Create tables (`bootstrap.migrate()`) |
 | `v run . seed` | Insert sample data (`bootstrap.seed()`) |
-| `v run . make:controller Name` | Scaffold `app/controllers/name_controller.v` |
-| `v run . make:model Name` | Scaffold `app/models/name.v` |
+| `v run . make:handler Name` | Scaffold `handlers/name/name.v` |
+| `v run . make:model Name` | Scaffold `models/name.v` |
 | `v run . queue:work` | Run all pending jobs, then print `queue processed` |
 | `v run . serve [port]` | Serve (default `:8080`) |
 | `v run . route:list` | Print sorted `METHOD path [middleware]` rows |
@@ -23,7 +23,7 @@
 | `v run . mcp` | Start the MCP server on stdio |
 
 ```sh
-v run . make:controller Task
+v run . make:handler Task
 v run . make:model Task
 v run . migrate && v run . seed
 ```
@@ -35,11 +35,11 @@ For agents, `v run . mcp` serves these tools over stdio:
 | Tool | Description |
 | ---- | ----------- |
 | `migrate` / `seed` | Same as CLI |
-| `make_controller` / `make_model` | Args: `{"name": "Task"}` |
+| `make_handler` / `make_model` | Args: `{"name": "Task"}` |
 | `queue_work` | Process jobs |
 | `route_list` | `METHOD path` per line |
 | `app_info` | Version string |
-| `model_list` / `controller_list` / `view_list` / `workflow_list` | Directory listings |
+| `model_list` / `controller_list` / `view_list` / `workflow_list` | Directory listings (`models/`, `handlers/`, `resources/views/`, `storage/workflows/`) |
 | `queue_status` | `jobs: N` |
 
 ## Adding Commands
