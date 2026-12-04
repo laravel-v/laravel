@@ -52,16 +52,25 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
     if token.starts_with('Bearer ') {
         token = token.all_after('Bearer ')
     }
-    auth := ctx.app.make[laravel.Auth]()
+    auth := ctx.auth()
     user := auth.verify_token(token) or {
         return false, ctx.text('Unauthorized')
     }
     ctx.user = user
     return true, veb.no_result()
 }</code></pre>
-<p>Register it by name, typically in a provider's <code>boot()</code>:</p>
-<pre data-lang="v"><code>mut router := app.mut_router()
-router.register_middleware('auth', auth_middleware)</code></pre>
+<p>Declare middleware in <code>bootstrap.options()</code> (<code>middleware:</code> list); the</p>
+<p>framework registers each entry at boot. Services the middleware needs are</p>
+<p>passed explicitly when the value is created — never resolved inside.</p>
+<pre data-lang="v"><code>// bootstrap/app.v
+middleware: providers.middleware_defs()
+
+// app/providers/app_service_provider.v
+pub fn middleware_defs() []laravel.MiddlewareDef {
+    mut out := []laravel.MiddlewareDef{}
+    out &lt;&lt; laravel.MiddlewareDef{ name: 'auth', mw: auth_middleware }
+    return out
+}</code></pre>
 <h2>Applying Middleware</h2>
 <table><thead><tr><th></th><th>32839911111210132</th><th>327211111932</th></tr></thead><tbody>
 <tr><td></td><td>32454545454532</td><td>3245454532</td></tr>
@@ -79,7 +88,7 @@ router.register_middleware('auth', auth_middleware)</code></pre>
 <h2>Writing Good Middleware</h2>
 <ul>
 <li>Keep it small: authenticate, authorize, or normalize — then delegate to the handler.</li>
-<li>Use <code>ctx.app.make<a href="">T</a></code> for services; never stash request state in module globals.</li>
+<li>Use <code>ctx.orm()</code> / <code>ctx.cache()</code> / ... for services; never stash request state in module globals.</li>
 <li>Return <code>veb.no_result()</code> on success; only construct a <code>Result</code> when short-circuiting.</li>
 </ul>
 <p>Next: <a href="routing.html">Routing</a> · <a href="controllers.html">Controllers</a> · <a href="authentication.html">Authentication</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

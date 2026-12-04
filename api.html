@@ -47,12 +47,16 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <p>Every public symbol in module <code>laravel</code>, plus the example application surface. For guides, start with <a href="architecture.html">Architecture</a>; this page is the lookup table.</p>
 <h2>Application &amp; Container</h2>
 <pre data-lang="v"><code>app := laravel.new_application() &amp;Application
-app.bind[T](service T)
-svc := app.make[T]() &amp;T        // shared heap ref; panics when unbound
+app.bind[T](service T)            // composition roots only (providers, boot, commands, tests)
+app.make[T]() &amp;T                  // shared heap ref; panics when unbound
 app.has[T]() bool
 mut r := app.mut_router() &amp;Router
 mut app.register_provider(p ServiceProvider)
-mut app.boot()                // calls boot() on providers in order</code></pre>
+mut app.boot()                    // calls boot() on providers in order</code></pre>
+<p>Application code never calls <code>make</code> directly: handlers and middleware use</p>
+<p>typed accessors — <code>ctx.orm()</code>, <code>ctx.cache()</code>, <code>ctx.validator()</code>,</p>
+<p><code>ctx.events()</code>, <code>ctx.queue()</code>, <code>ctx.auth()</code>, <code>ctx.config()</code>, <code>ctx.router()</code> —</p>
+<p>and app services via <code>services.from(ctx)</code>.</p>
 <h2>Options &amp; Run (Laravel Go entry point)</h2>
 <pre data-lang="v"><code>pub struct Options {
 pub mut:

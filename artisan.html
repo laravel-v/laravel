@@ -80,12 +80,24 @@ v run . migrate &amp;&amp; v run . seed</code></pre>
 <tr><td></td><td>329611311710111710195115116971161171159632</td><td>3296106111981155832789632</td></tr>
 </tbody></table>
 <h2>Adding Commands</h2>
-<p>Extend the <code>match args[0]</code> block in <code>main.v</code>, following the existing pattern:</p>
-<pre data-lang="v"><code>'cache:clear' {
-    mut app := bootstrap.boot()
+<p>Implement <code>laravel.ConsoleCommand</code> in <code>commands/</code> and list it in <code>all()</code></p>
+<p>— commands are registered explicitly, never discovered:</p>
+<pre data-lang="v"><code>pub struct CacheClearCommand {}
+
+pub fn (c CacheClearCommand) name() string {
+    return 'cache:clear'
+}
+
+pub fn (c CacheClearCommand) description() string {
+    return 'Flush the cache.'
+}
+
+pub fn (c CacheClearCommand) handle(mut app laravel.Application, args []string) {
+    _ = args
     mut cache := app.make[laravel.Cache]()
     cache.flush()
     println('cache cleared')
-    return
 }</code></pre>
+<p><code>handle</code> receives the application explicitly (a composition root like</p>
+<p>providers and <code>boot()</code>), so container use here is declaration, not magic.</p>
 <p>Next: <a href="testing.html">Testing</a> · <a href="deployment.html">Deployment</a></p></main></div><script>function filterDocs(q){q=q.toLowerCase();var links=document.querySelectorAll("#navlinks a");for(var i=0;i<links.length;i++){var t=links[i].textContent.toLowerCase();links[i].style.display=t.indexOf(q)>=0?"":"none";}var heads=document.querySelectorAll("#navlinks h4");for(var j=0;j<heads.length;j++){var n=heads[j].nextElementSibling;var any=false;while(n&&n.tagName==="A"){if(n.style.display!=="none"){any=true;break;}n=n.nextElementSibling;}heads[j].style.display=any?"":"none";}}</script></body></html>

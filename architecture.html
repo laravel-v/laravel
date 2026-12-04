@@ -57,18 +57,18 @@ veb.run_at[laravel.App, laravel.Context](mut veb_app, port: 8080)!</code></pre>
 <p>Because dispatch is just a function call, tests can invoke it without a socket — see <a href="testing.html">Testing</a>.</p>
 <h2>Service Container</h2>
 <p>The container stores one instance per type, keyed by type name. There are no globals: the <code>&amp;Application</code> is threaded through <code>Context</code> and handlers.</p>
-<pre data-lang="v"><code>// Bind (typically in a provider)
+<pre data-lang="v"><code>// Bind (typically in a provider — a composition root)
 app.bind[laravel.Cache](laravel.new_cache())
 
-// Resolve
-mut cache := app.make[laravel.Cache]()
+// Resolve in handlers via typed accessors — never app.make in app code:
+cache := ctx.cache()
 cache.put('key', 'value', 60)
 
 // Guard
 if app.has[laravel.Queue]() {
     // ...
 }</code></pre>
-<p><code>make<a href="">T</a></code> panics if the service was never bound. Bind everything your routes need in <code>register()</code>.</p>
+<p><code>make<a href="">T</a></code> panics if the service was never bound. Bind everything your routes need in <code>register()</code>; read it back through <code>ctx.orm()</code>, <code>ctx.cache()</code>, <code>ctx.validator()</code>, <code>ctx.events()</code>, <code>ctx.queue()</code>, <code>ctx.auth()</code>, <code>ctx.config()</code>.</p>
 <h2>Service Providers</h2>
 <p>A provider has two phases, mirroring Laravel:</p>
 <pre data-lang="v"><code>pub struct AppServiceProvider {}
@@ -92,7 +92,7 @@ events    := laravel.app_events(app)
 queue     := laravel.app_queue(app)
 auth      := laravel.app_auth(app)
 router    := laravel.app_router(app)</code></pre>
-<p>Prefer <code>ctx.app.make<a href="">T</a></code> inside handlers and <code>app.make<a href="">T</a></code> elsewhere; facades are shortcuts for the same lookup.</p>
+<p>Prefer <code>ctx.orm()</code>, <code>ctx.cache()</code>, <code>ctx.validator()</code> and friends inside handlers and middleware; <code>app.make<a href="">T</a></code> stays in composition roots. Facades are shortcuts for the same lookup.</p>
 <h2>Context</h2>
 <p><code>laravel.Context</code> embeds <code>veb.Context</code> and adds:</p>
 <table><thead><tr><th></th><th>32701051011081003247327710111610411110032</th><th>328011711411211111510132</th></tr></thead><tbody>

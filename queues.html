@@ -48,18 +48,22 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <h2>Defining Jobs</h2>
 <pre data-lang="v"><code>struct SendWelcomeEmail {
     user_id int
+pub mut:
+    mail &amp;laravel.MailerService = unsafe { nil }
 }
 
 fn (j SendWelcomeEmail) handle(mut app laravel.Application) {
-    // ... send the email, using app.make[T]() for services
+    _ = app
+    // ... send the email via j.mail (set explicitly at dispatch)
 }</code></pre>
 <p>Any struct implementing <code>handle(mut app Application)</code> is a <code>Job</code>.</p>
+<p>Dependencies travel on the struct — never <code>app.make</code> inside <code>handle</code>.</p>
 <h2>Pushing &amp; Working</h2>
 <pre data-lang="v"><code>mut queue := laravel.new_queue()
 app.bind[laravel.Queue](queue)
 
 mut queue := app.make[laravel.Queue]()
-queue.push(SendWelcomeEmail{ user_id: 1 })
+queue.push(SendWelcomeEmail{ user_id: 1, mail: app.make[laravel.MailerService]() })
 queue.work(mut app) // runs all jobs, then empties the queue</code></pre>
 <p>Process pending jobs from the CLI:</p>
 <pre data-lang="sh"><code>v run . queue:work

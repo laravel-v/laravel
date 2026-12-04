@@ -49,8 +49,8 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <pre data-lang="v"><code>mut cache := laravel.new_cache()
 app.bind[laravel.Cache](cache)
 
-// Later, via the container:
-mut cache := app.make[laravel.Cache]()
+// Later, in a handler — typed accessor, no container lookup:
+cache := ctx.cache()
 cache.put('greeting', 'hello', 60) // 60s TTL; &lt;= 0 means no expiry
 
 greeting := cache.get[string]('greeting') or { 'fallback' }</code></pre>

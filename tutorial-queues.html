@@ -48,14 +48,18 @@ blockquote{border-left:3px solid var(--red);margin:18px 0;padding:4px 16px;color
 <h2>1. Define a Job</h2>
 <pre data-lang="v"><code>struct WelcomeEmail {
     user_id int
+pub mut:
+    mail &amp;laravel.MailerService = unsafe { nil }
 }
 
 fn (j WelcomeEmail) handle(mut app laravel.Application) {
-    // send via MailerService
+    _ = app
+    // ... send via j.mail (set explicitly at dispatch, never looked up)
 }</code></pre>
 <h2>2. Dispatch &amp; Work</h2>
-<pre data-lang="v"><code>mut q := app.make[laravel.Queue]()
-q.push(WelcomeEmail{ user_id: 1 })
+<p>Dependencies travel on the job struct, set explicitly at dispatch:</p>
+<pre data-lang="v"><code>mut q := app.make[laravel.Queue]()       // worker context: explicit composition
+q.push(WelcomeEmail{ user_id: 1, mail: app.make[laravel.MailerService]() })
 q.work(mut app)</code></pre>
 <pre data-lang="sh"><code>v run . queue:work</code></pre>
 <h2>3. Batches &amp; Chains</h2>
@@ -74,7 +78,7 @@ failed.count() // 1 — inspect, alert, retry</code></pre>
 <h2>5. Rate Limit &amp; Schedule</h2>
 <pre data-lang="v"><code>mut limiter := laravel.new_rate_limiter(mut cache)
 if limiter.hit('user:1', 10, 60) {
-    queue.push(WelcomeEmail{ user_id: 1 })
+    queue.push(WelcomeEmail{ user_id: 1, mail: app.make[laravel.MailerService]() })
 }
 
 sched.hourly('queue-retry', fn (mut app laravel.Application) {
