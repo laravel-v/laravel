@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.5.0 - 2026-12-04
+
+Unified org-wide release: every `laravelv/*` repo tagged `v0.5.0`.
+Standalone packages import as `laravelv.<pkg>` (dotted `v.mod` names,
+`.vmodules/laravelv/<pkg>` installs); `broadcasting` module aligned to its
+repo name. All checkout pins and `v.mod` versions set to `0.5.0`.
+
 - Go-parity layout (Laravel Go has no `app/`): `app/models/` →
   top-level `models/`, `app/controllers/` → `handlers/task/` (plain
   `task.index/show/store/update/destroy` fns), `app/providers/` →
@@ -11,7 +18,7 @@
   `public/favicon.ico` + `storage/` skeleton (`.gitignore` stubs) added.
   Org rename fallout fixed everywhere: `laravel-v/*` → `laravelv/*`,
   bench repo `laravel-go-bench` → `benchmark`, CI pins
-  `laravelv/framework@v0.4.0`. All gates green: `fmt -l`, `vet`,
+  `laravelv/framework@v0.5.0`. All gates green: `fmt -l`, `vet`,
   `-check`, 11/11 `tests/`, in-process bench, docs build.
 - Explicit dependencies over container reach-in: typed `ctx` accessors
   (`ctx.orm()/.cache()/.validator()/.events()/.queue()/.auth()/.config()/.router()`),

@@ -109,7 +109,7 @@ fn run_mcp() {
 		name:        'app_info'
 		description: 'Show application info.'
 	}, fn (ctx mcp.Context, arguments string) !mcp.ToolResult {
-		return mcp.ToolResult{ content: mcp.text_content('Laravel V 0.1.0') }
+		return mcp.ToolResult{ content: mcp.text_content('Laravel V 0.5.0') }
 	}) or { panic(err) }
 
 	server.add_tool(mcp.Tool{
