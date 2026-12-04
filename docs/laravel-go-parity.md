@@ -28,7 +28,7 @@ current: update this file with every change that moves a row.
 | ---- | ---------- | --------- | --- |
 | Entry casing | `laravel.Run(bootstrap.Options())` | `laravel.run(bootstrap.options())` | V bans uppercase fn names |
 | Models home | root `models/` | `app/models/` | Two `module models` dirs would collide on import |
-| Service access | `services.From(ctx)` globals | `services.new(app)`, `app.make[T]() &T` | No globals; container returns shared heap refs |
+| Service access | `services.From(ctx)` | `services.from(ctx)` + `ctx.orm()/cache()/...` accessors | No globals; typed, compile-time checked, no string keys |
 | Resource routes | `Route::resource` magic | explicit five routes; `r.resource(...)` kept for scaffolds | No hidden registration in app code; scaffold helper documents its table |
 | Interface slices | `[]iface{c{}}` literals | append-built (`mut out := []Iface{}; out << C{}`) | 0.5.2 parser rejects interface literals |
 | Fallback | framework default 404 | `r.fallback(laravel.not_found_handler)` opt-in | Explicit over implicit; no closure, no `veb` import |
@@ -44,11 +44,12 @@ Execution gaps where the API surface exists but the backend is not yet real
 - **SMTP delivery**: validates + logs; no live send yet.
 - **S3 filesystem**: local-backed mirror; no HTTP backend yet.
 - **Broadcasting**: channel auth + in-process dispatch exist; no Reverb-style
-  WebSocket server yet (see `laravel/websocket.v`).
+  WebSocket server yet.
 - **Inertia SSR / deferred / live props**: payload + versioning exist;
   server-side rendering pipeline is future work.
-- **Repository split**: `module_manifests()` documents 13 modules; they still
-  ship in-tree (see [Packages](packages.md) for the deferred-split decision).
+- **Repository split**: done — `laravel-v/framework` holds the reusable
+  `laravel` module (pinned via `~/.vmodules`), this repo is the application
+  skeleton (see [Framework](framework.md)).
 
 ## Verification
 

@@ -3,10 +3,11 @@ module providers
 import veb
 import laravel
 import app.models
-import listeners
 
 pub struct AppServiceProvider {}
 
+// register binds every service the routes, handlers, jobs, and listeners
+// need. Binding is declaration-only: no requests run here.
 pub fn (p AppServiceProvider) register(mut app laravel.Application) {
 	mut orm := laravel.new_orm(':memory:') or { panic(err) }
 	orm.create_table[models.Task]() or { panic(err) }
@@ -21,18 +22,31 @@ pub fn (p AppServiceProvider) register(mut app laravel.Application) {
 	_ = veb_app
 }
 
+// boot runs after every provider has registered. Middleware and listeners
+// are wired explicitly in `bootstrap.options()` / `bootstrap.boot()` —
+// not here — so the full request pipeline is visible in one place.
 pub fn (p AppServiceProvider) boot(mut app laravel.Application) {
-	mut router := app.mut_router()
-	router.register_middleware('auth', auth_middleware)
-	listeners.register(mut app)
+	_ = app
 }
 
-fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {
+// middleware_defs lists this app's middleware for `Options.middleware`.
+// Services needed by middleware are passed explicitly at construction;
+// the function values are stored, never resolved from a container.
+pub fn middleware_defs() []laravel.MiddlewareDef {
+	mut out := []laravel.MiddlewareDef{}
+	out << laravel.MiddlewareDef{
+		name: 'auth'
+		mw:   auth_middleware
+	}
+	return out
+}
+
+pub fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {
 	mut token := ctx.get_custom_header('Authorization') or { '' }
 	if token.starts_with('Bearer ') {
 		token = token.all_after('Bearer ')
 	}
-	auth := ctx.app.make[laravel.Auth]()
+	auth := ctx.auth()
 	user := auth.verify_token(token) or {
 		return false, ctx.text('Unauthorized')
 	}

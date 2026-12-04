@@ -99,7 +99,7 @@ fn test_fallback_404() {
 fn test_job_and_listener_write_welcome() {
 	mut app := boot_migrated()
 	mut q := app.make[laravel.Queue]()
-	q.push(jobs.SendWelcomeEmail{ email: 'job@example.com' })
+	q.push(jobs.SendWelcomeEmail{ email: 'job@example.com', cache: app.make[laravel.Cache]() })
 	q.work(mut app)
 	check := app.make[laravel.Cache]()
 	assert (check.get[string]('welcome:job@example.com') or { '' }) == 'sent'
@@ -113,11 +113,19 @@ fn test_services_and_factories() {
 	app := boot_migrated()
 	task := factories.new_task('factory-task')
 	assert task.title == 'factory-task'
+	task.validate() or { panic(err) }
+	bad := factories.new_task('')
+	mut bad_failed := false
+	bad.validate() or { bad_failed = true }
+	assert bad_failed
 	post := factories.new_post('Hello', 'World')
 	assert post.excerpt() == 'World'
-	svc := services.new(app)
+	svc := services.new(app).stats
 	assert svc.task_count() >= 0
 	mut orm := app.make[laravel.ORM]()
 	seeders.run_all(mut orm) or { panic(err) }
 	assert svc.post_count() >= 1
+	ctx := laravel.test_request(app, 'GET', '/tasks', '') or { panic(err) }
+	via_ctx := services.from(ctx).stats
+	assert via_ctx.task_count() == svc.task_count()
 }

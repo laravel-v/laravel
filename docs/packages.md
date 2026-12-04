@@ -28,7 +28,7 @@ for m in laravel.module_manifests() {
 
 | Concern | Hook |
 | ------- | ---- |
-| Services | `app.bind[T]() / app.make[T]() / app.remember(factory) / app.rebind()` |
+| Services | `app.bind[T]()` in providers; read via `ctx.orm()/cache()/...` in handlers, `app.make[T]()` only in composition roots/tests |
 | Lifecycle | `ServiceProvider.register / boot` |
 | HTTP | `Router`, `MiddlewareFn`, `HandlerFn`, route cache `save/load/rehydrate` |
 | CLI | `Console.register(cmd)` with `ConsoleCommand` interface |

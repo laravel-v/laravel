@@ -18,14 +18,18 @@ struct OrderShipped {
 mut events := laravel.new_events()
 app.bind[laravel.Events](events)
 
-// Register (typically in a provider's boot()):
-mut events := app.make[laravel.Events]()
-events.listen[OrderShipped](fn (app &laravel.Application, e OrderShipped) {
+// Register in bootstrap.boot() (explicitly, not in a provider):
+listeners.register(mut app)
+
+// The register function subscribes with the typed API — use it directly
+// for one-off subscriptions in tests:
+mut evts := app.make[laravel.Events]()
+evts.listen[OrderShipped](fn (app &laravel.Application, e OrderShipped) {
     println('shipped ${e.order_id}')
 })
 
 // Fire:
-events.dispatch[OrderShipped](app, OrderShipped{ order_id: 42 })
+evts.dispatch[OrderShipped](app, OrderShipped{ order_id: 42 })
 ```
 
 Multiple listeners per type are all invoked in registration order. Dispatching an event with no listeners is a no-op.

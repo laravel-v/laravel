@@ -20,7 +20,7 @@ fn (c TaskController) show(mut ctx laravel.Context) veb.Result {
 | Route parameter | `ctx.param('id')` |
 | Raw body | `ctx.req.data` (validate length before use) |
 | Header | `ctx.get_custom_header('Name') or { '' }` |
-| Services | `ctx.app.make[T]()` |
+| Services | `ctx.orm()` / `ctx.cache()` / `ctx.validator()` / `ctx.queue()` / `ctx.auth()` / `ctx.config()` |
 | Authenticated user | `ctx.user` |
 
 ## Returning Responses

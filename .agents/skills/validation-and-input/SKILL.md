@@ -5,13 +5,11 @@ Request validation with composable pipe rules (adapted from Laravel Go's
 
 ## Basic Rules
 
+**Handlers read services through typed accessors, never the container:**
+
 ```v
-validator := ctx.app.make[laravel.Validator]()
-data := validator.validate({
-    'title': ctx.req.data
-}, {
-    'title': 'required|max:255'
-}) or {
+validator := ctx.validator()
+data := validator.validate({'title': ctx.req.data}, {'title': 'required|max:255'}) or {
     return ctx.text(err.msg())
 }
 ```

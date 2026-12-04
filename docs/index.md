@@ -17,7 +17,7 @@ pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
 ```v
 // app/controllers/task_controller.v
 pub fn tasks_index(mut ctx laravel.Context) veb.Result {
-    tasks := ctx.app.make[laravel.ORM]().all[models.Task]()
+    tasks := ctx.orm().all[models.Task]()
     return ctx.json(tasks)
 }
 ```
@@ -25,7 +25,7 @@ pub fn tasks_index(mut ctx laravel.Context) veb.Result {
 ## Why Laravel V?
 
 - **Familiar structure** — `app/`, `bootstrap/`, `routes/`, `tests/` with service providers, facades, and artisan-style CLI.
-- **Explicit, not magical** — No globals. Services live in a typed container and are resolved with `app.make[T]()`.
+- **Explicit, not magical** — No globals. Services are bound once in providers and read through typed accessors (`ctx.orm()`, `ctx.cache()`, ...) — no string keys, no runtime lookups in app code.
 - **Batteries included** — Router, SQLite ORM, migrations, validation, cache, events, queues, auth tokens, sessions, gates, views, workflows, OpenAPI, and WebSockets out of the box.
 - **Fast and safe** — Static typing, no hidden runtime, `-prod` builds serving ~9k req/s in benchmarks.
 
@@ -45,6 +45,8 @@ pub fn tasks_index(mut ctx laravel.Context) veb.Result {
 | [Auth](authentication.md) | Tokens, refresh, password resets, verification, remember-me, bcrypt, sessions, [gates](authorization.md) |
 | [Mail / Filesystem / Notifications](mail.md) | Log/SMTP mail, local/S3 files, multi-channel notifications, [scheduler](scheduling.md) |
 | [Testing](testing.md) | `test_request()` dispatch without a network listener |
+| [Request Lifecycle](lifecycle.md) | Boot → dispatch → handler → response, all explicit |
+| [Services](services.md) | `Services` struct, `services.from(ctx)`, explicit job dependencies |
 | [Artisan CLI](artisan.md) | `migrate`, `seed`, `make:*`, `queue:work`, MCP tools |
 | [Frontend](frontend.md) | Views, `asset()` / `mix()` / Vite helpers, Inertia, WebSockets |
 | [Framework](framework.md) | The reusable `laravel` module (`laravel-v/framework`): install, pin, versioning |

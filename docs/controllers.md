@@ -14,7 +14,7 @@ import laravel
 import app.models
 
 pub fn tasks_index(mut ctx laravel.Context) veb.Result {
-    tasks := ctx.app.make[laravel.ORM]().all[models.Task]()
+    tasks := ctx.orm().all[models.Task]()
     return ctx.json(tasks)
 }
 ```
@@ -37,7 +37,7 @@ pub fn tasks_store(mut ctx laravel.Context) veb.Result {
     if ctx.req.data.len > 255 {
         return ctx.text('payload too large')
     }
-    validator := ctx.app.make[laravel.Validator]()
+    validator := ctx.validator()
     data := validator.validate({
         'title': ctx.req.data
     }, {
@@ -45,7 +45,7 @@ pub fn tasks_store(mut ctx laravel.Context) veb.Result {
     }) or {
         return ctx.text(err.msg())
     }
-    mut orm := ctx.app.make[laravel.ORM]()
+    mut orm := ctx.orm()
     task := models.Task{ title: data['title'] or { '' } }
     orm.save[models.Task](task) or {
         return ctx.server_error(err.msg())

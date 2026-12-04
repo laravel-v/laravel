@@ -13,7 +13,7 @@ not search `./.vmodules`). Install and pin a version next to the checkout:
 ```sh
 mkdir -p ~/.vmodules
 git clone https://github.com/laravel-v/framework ~/.vmodules/laravel
-git -C ~/.vmodules/laravel checkout v0.3.1
+git -C ~/.vmodules/laravel checkout v0.4.0
 ```
 
 CI does exactly this on every run (see `.github/workflows/ci.yml`).

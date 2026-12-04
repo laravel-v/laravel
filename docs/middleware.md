@@ -12,7 +12,7 @@ fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {
     if token.starts_with('Bearer ') {
         token = token.all_after('Bearer ')
     }
-    auth := ctx.app.make[laravel.Auth]()
+    auth := ctx.auth()
     user := auth.verify_token(token) or {
         return false, ctx.text('Unauthorized')
     }
@@ -21,11 +21,20 @@ fn auth_middleware(mut ctx laravel.Context) (bool, veb.Result) {
 }
 ```
 
-Register it by name, typically in a provider's `boot()`:
+Declare middleware in `bootstrap.options()` (`middleware:` list); the
+framework registers each entry at boot. Services the middleware needs are
+passed explicitly when the value is created — never resolved inside.
 
 ```v
-mut router := app.mut_router()
-router.register_middleware('auth', auth_middleware)
+// bootstrap/app.v
+middleware: providers.middleware_defs()
+
+// app/providers/app_service_provider.v
+pub fn middleware_defs() []laravel.MiddlewareDef {
+    mut out := []laravel.MiddlewareDef{}
+    out << laravel.MiddlewareDef{ name: 'auth', mw: auth_middleware }
+    return out
+}
 ```
 
 ## Applying Middleware
@@ -52,7 +61,7 @@ The example `AppServiceProvider` ships an `auth` middleware that verifies an `Au
 ## Writing Good Middleware
 
 - Keep it small: authenticate, authorize, or normalize — then delegate to the handler.
-- Use `ctx.app.make[T]()` for services; never stash request state in module globals.
+- Use `ctx.orm()` / `ctx.cache()` / ... for services; never stash request state in module globals.
 - Return `veb.no_result()` on success; only construct a `Result` when short-circuiting.
 
 Next: [Routing](routing.md) · [Controllers](controllers.md) · [Authentication](authentication.md)

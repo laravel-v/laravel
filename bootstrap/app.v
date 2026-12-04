@@ -4,10 +4,11 @@ import laravel
 import app.providers
 import commands
 import routes
+import listeners
 import database.migrations
 import database.seeders
 
-// Options wires the application explicitly — providers and commands —
+// Options wires the application explicitly — providers, middleware, commands —
 // mirroring Laravel Go's `bootstrap.Options()`. Route files are plain
 // functions (`pub fn web(mut r &laravel.Router, cfg &laravel.Config)`)
 // called directly by `boot()` below: stock V 0.5.2 miscompiles stored
@@ -24,15 +25,17 @@ pub fn options() laravel.Options {
 	mut providers_list := []laravel.ServiceProvider{}
 	providers_list << providers.AppServiceProvider{}
 	return laravel.Options{
-		providers: providers_list
-		commands:  commands.all()
+		providers:  providers_list
+		middleware: providers.middleware_defs()
+		commands:   commands.all()
 	}
 }
 
 // boot builds a fully wired application for tests and the console: providers,
-// config, route files (direct calls), core routes. It shares
-// `laravel.base_app` + `laravel.register_core` with every other boot path,
-// so HTTP, console, and tests can never drift apart.
+// config, middleware (from `options()`), route files (direct calls), core
+// routes, then event listeners. It shares `laravel.base_app` +
+// `laravel.register_core` with every other boot path, so HTTP, console, and
+// tests can never drift apart.
 pub fn boot() &laravel.Application {
 	mut app := laravel.base_app(options())
 	mut cfg := app.make[laravel.Config]()
@@ -41,6 +44,7 @@ pub fn boot() &laravel.Application {
 	routes.api(mut r, cfg)
 	routes.channels(mut r, cfg)
 	laravel.register_core(mut app, '/up')
+	listeners.register(mut app)
 	return app
 }
 

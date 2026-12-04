@@ -43,7 +43,7 @@ pub fn web(mut r &laravel.Router, cfg &laravel.Config) {
 
 ```v
 pub fn posts_store(mut ctx laravel.Context) veb.Result {
-    validator := ctx.app.make[laravel.Validator]()
+    validator := ctx.validator()
     data := validator.validate({
         'title': ctx.req.data
     }, {
@@ -51,7 +51,7 @@ pub fn posts_store(mut ctx laravel.Context) veb.Result {
     }) or {
         return ctx.text(err.msg())
     }
-    mut orm := ctx.app.make[laravel.ORM]()
+    mut orm := ctx.orm()
     title := (data['title'] or { '' }).replace("'", "''")
     // NOTE: stock V 0.5.2 instantiates each generic `sql` query once per
     // model type per binary, so the second persisted model is written with

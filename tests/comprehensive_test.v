@@ -158,7 +158,7 @@ fn test_router_all() {
 			gg.get('/z', fn (mut ctx laravel.Context) veb.Result { return ctx.text('nested') })
 		})
 	})
-	r.get('/p/:id', fn (mut ctx laravel.Context) veb.Result { return ctx.text(ctx.param('id')) })
+	r.get('/p/:id', fn (mut ctx laravel.Context) veb.Result { return ctx.text(ctx.param('id') or { '' }) })
 	ctx := laravel.test_request(app, 'GET', '/x', '') or { panic(err) }
 	assert ctx.res.body == 'ok'
 	ctx2 := laravel.test_request(app, 'GET', '/p/42', '') or { panic(err) }

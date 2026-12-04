@@ -3,18 +3,24 @@ module jobs
 import laravel
 
 // SendWelcomeEmail is a queued job, mirroring Laravel Go's plain-struct
-// jobs with a `handle` method. Dispatch it from a handler:
+// jobs with a `handle` method. Dependencies travel on the struct, set
+// explicitly at dispatch — never resolved inside the job:
 //
 // ```v
-// mut q := ctx.app.make[laravel.Queue]()
-// q.push(jobs.SendWelcomeEmail{ email: 'a@x.io' })
+// mut q := ctx.queue()
+// q.push(jobs.SendWelcomeEmail{ email: 'a@x.io', cache: ctx.cache() })
 // ```
 pub struct SendWelcomeEmail {
 pub:
 	email string
+pub mut:
+	cache &laravel.Cache = unsafe { nil }
 }
 
 pub fn (j SendWelcomeEmail) handle(mut app laravel.Application) {
-	mut cache := app.make[laravel.Cache]()
-	cache.put('welcome:' + j.email, 'sent', 3600)
+	_ = app
+	if j.cache == unsafe { nil } {
+		panic('jobs: SendWelcomeEmail.cache not set — pass ctx.cache() at dispatch')
+	}
+	j.cache.put('welcome:' + j.email, 'sent', 3600)
 }

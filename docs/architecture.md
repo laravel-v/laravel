@@ -23,11 +23,11 @@ Because dispatch is just a function call, tests can invoke it without a socket �
 The container stores one instance per type, keyed by type name. There are no globals: the `&Application` is threaded through `Context` and handlers.
 
 ```v
-// Bind (typically in a provider)
+// Bind (typically in a provider — a composition root)
 app.bind[laravel.Cache](laravel.new_cache())
 
-// Resolve
-mut cache := app.make[laravel.Cache]()
+// Resolve in handlers via typed accessors — never app.make in app code:
+cache := ctx.cache()
 cache.put('key', 'value', 60)
 
 // Guard
@@ -36,7 +36,7 @@ if app.has[laravel.Queue]() {
 }
 ```
 
-`make[T]()` panics if the service was never bound. Bind everything your routes need in `register()`.
+`make[T]()` panics if the service was never bound. Bind everything your routes need in `register()`; read it back through `ctx.orm()`, `ctx.cache()`, `ctx.validator()`, `ctx.events()`, `ctx.queue()`, `ctx.auth()`, `ctx.config()`.
 
 ## Service Providers
 
@@ -72,7 +72,7 @@ auth      := laravel.app_auth(app)
 router    := laravel.app_router(app)
 ```
 
-Prefer `ctx.app.make[T]()` inside handlers and `app.make[T]()` elsewhere; facades are shortcuts for the same lookup.
+Prefer `ctx.orm()`, `ctx.cache()`, `ctx.validator()` and friends inside handlers and middleware; `app.make[T]()` stays in composition roots. Facades are shortcuts for the same lookup.
 
 ## Context
 

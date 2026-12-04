@@ -7,14 +7,18 @@ Run deferred work via a `Job` interface. The default driver is in-memory; Redis 
 ```v
 struct SendWelcomeEmail {
     user_id int
+pub mut:
+    mail &laravel.MailerService = unsafe { nil }
 }
 
 fn (j SendWelcomeEmail) handle(mut app laravel.Application) {
-    // ... send the email, using app.make[T]() for services
+    _ = app
+    // ... send the email via j.mail (set explicitly at dispatch)
 }
 ```
 
 Any struct implementing `handle(mut app Application)` is a `Job`.
+Dependencies travel on the struct — never `app.make` inside `handle`.
 
 ## Pushing & Working
 
@@ -23,7 +27,7 @@ mut queue := laravel.new_queue()
 app.bind[laravel.Queue](queue)
 
 mut queue := app.make[laravel.Queue]()
-queue.push(SendWelcomeEmail{ user_id: 1 })
+queue.push(SendWelcomeEmail{ user_id: 1, mail: app.make[laravel.MailerService]() })
 queue.work(mut app) // runs all jobs, then empties the queue
 ```
 

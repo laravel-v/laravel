@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Explicit dependencies over container reach-in: typed `ctx` accessors
+  (`ctx.orm()/.cache()/.validator()/.events()/.queue()/.auth()/.config()/.router()`),
+  `ctx.param()` returns `?string`, middleware declared in `Options.middleware`
+  and applied at boot, listeners registered explicitly in `boot()`, jobs
+  carry dependencies on the struct (set at dispatch), `Validatable` models,
+  `services.from(ctx)` + `Services` struct, new [Request Lifecycle](docs/lifecycle.md)
+  and [Services](docs/services.md) guides. `app.make`/`mut_router` remain only
+  in composition roots (`bootstrap/`, `commands/`, providers, test setup).
 - Routing refactor (Laravel Go clarity, V-correct mechanics): route files are
   `pub fn web(mut r &laravel.Router, cfg &laravel.Config)` — router and config
   injected, no `app.mut_router()` in route files (`&Router`, not a value copy,

@@ -13,7 +13,7 @@ Serve it from a route:
 
 ```v
 r.get('/openapi.json', fn (mut ctx laravel.Context) veb.Result {
-    routes := ctx.app.mut_router().routes()
+    routes := ctx.router().routes()
     return ctx.json(laravel.openapi_json('Tasks API', routes))
 })
 ```

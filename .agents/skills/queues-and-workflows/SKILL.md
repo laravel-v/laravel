@@ -12,15 +12,22 @@ Plain structs with `handle(mut app)`, implementing `laravel.Job`:
 pub struct SendWelcomeEmail {
 pub:
     email string
+pub mut:
+    cache &laravel.Cache = unsafe { nil }
 }
 
 pub fn (j SendWelcomeEmail) handle(mut app laravel.Application) {
-    mut cache := app.make[laravel.Cache]()
-    cache.put('welcome:' + j.email, 'sent', 3600)
+    _ = app
+    j.cache.put('welcome:' + j.email, 'sent', 3600)
 }
 ```
 
-Dispatch: `mut q := app.make[laravel.Queue](); q.push(jobs.SendWelcomeEmail{...})`.
+Dispatch sets dependencies explicitly — `handle` never resolves services:
+
+```v
+mut q := ctx.queue()
+q.push(jobs.SendWelcomeEmail{ email: 'a@x.io', cache: ctx.cache() })
+```
 Run workers with `v run . queue:work`. Drivers: in-memory executes now;
 database/Redis/SQS descriptors exist (`DatabaseQueueDescriptor`,
 `redis_queue.v`, `sqs_queue.v`) with in-memory execution — see

@@ -6,13 +6,18 @@ Every public symbol in module `laravel`, plus the example application surface. F
 
 ```v
 app := laravel.new_application() &Application
-app.bind[T](service T)
-svc := app.make[T]() &T        // shared heap ref; panics when unbound
+app.bind[T](service T)            // composition roots only (providers, boot, commands, tests)
+app.make[T]() &T                  // shared heap ref; panics when unbound
 app.has[T]() bool
 mut r := app.mut_router() &Router
 mut app.register_provider(p ServiceProvider)
-mut app.boot()                // calls boot() on providers in order
+mut app.boot()                    // calls boot() on providers in order
 ```
+
+Application code never calls `make` directly: handlers and middleware use
+typed accessors — `ctx.orm()`, `ctx.cache()`, `ctx.validator()`,
+`ctx.events()`, `ctx.queue()`, `ctx.auth()`, `ctx.config()`, `ctx.router()` —
+and app services via `services.from(ctx)`.
 
 ## Options & Run (Laravel Go entry point)
 

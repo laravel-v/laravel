@@ -7,18 +7,23 @@ Dispatch, batch, chain, recover, and schedule background work.
 ```v
 struct WelcomeEmail {
     user_id int
+pub mut:
+    mail &laravel.MailerService = unsafe { nil }
 }
 
 fn (j WelcomeEmail) handle(mut app laravel.Application) {
-    // send via MailerService
+    _ = app
+    // ... send via j.mail (set explicitly at dispatch, never looked up)
 }
 ```
 
 ## 2. Dispatch & Work
 
+Dependencies travel on the job struct, set explicitly at dispatch:
+
 ```v
-mut q := app.make[laravel.Queue]()
-q.push(WelcomeEmail{ user_id: 1 })
+mut q := app.make[laravel.Queue]()       // worker context: explicit composition
+q.push(WelcomeEmail{ user_id: 1, mail: app.make[laravel.MailerService]() })
 q.work(mut app)
 ```
 
@@ -52,7 +57,7 @@ failed.count() // 1 — inspect, alert, retry
 ```v
 mut limiter := laravel.new_rate_limiter(mut cache)
 if limiter.hit('user:1', 10, 60) {
-    queue.push(WelcomeEmail{ user_id: 1 })
+    queue.push(WelcomeEmail{ user_id: 1, mail: app.make[laravel.MailerService]() })
 }
 
 sched.hourly('queue-retry', fn (mut app laravel.Application) {

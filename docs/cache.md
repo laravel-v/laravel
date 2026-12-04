@@ -8,8 +8,8 @@ An in-memory, per-process cache with TTL support. Bind one instance in your prov
 mut cache := laravel.new_cache()
 app.bind[laravel.Cache](cache)
 
-// Later, via the container:
-mut cache := app.make[laravel.Cache]()
+// Later, in a handler — typed accessor, no container lookup:
+cache := ctx.cache()
 cache.put('greeting', 'hello', 60) // 60s TTL; <= 0 means no expiry
 
 greeting := cache.get[string]('greeting') or { 'fallback' }

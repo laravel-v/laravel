@@ -60,19 +60,27 @@ attributes. Query via `app.make[laravel.ORM]()` (`all[T]`, `find[T]`,
 `create(mut orm)`); seed data in `database/seeders/`; test objects via
 `database/factories/` constructors.
 
-**Container**: services are shared heap references — `app.make[T]()` returns
-`&T`; mutations are visible to every caller. Bind in provider `register()`,
-middleware/listeners in `boot()`. Facades (`app_cache(app)`, ...) return the
-same shared references. No globals, no singletons-by-magic.
+**Container**: services are shared heap references bound once in provider
+`register()` (composition root). App code never calls `app.make` — handlers
+and middleware use typed accessors (`ctx.orm()`, `ctx.cache()`,
+`ctx.validator()`, `ctx.events()`, `ctx.queue()`, `ctx.auth()`,
+`ctx.config()`, `ctx.router()`); app services via `services.from(ctx)`.
+`app.make[T]()` / `mut_router()` appear only in `bootstrap/`, `commands/`,
+providers, and test setup. Facades (`app_cache(app)`, ...) return the same
+shared references. No globals, no singletons-by-magic.
 
 **Events/listeners/jobs**: define event struct in `events/`; subscribe in
 `listeners/*.v` via `evts.listen[MyEvent](on_my_event)` inside
-`pub fn register(mut app laravel.Application)`; provider boot calls
-`listeners.register(mut app)`. Jobs are structs with
-`handle(mut app laravel.Application)`; push with `queue.push(Job{...})`.
+`pub fn register(mut app laravel.Application)`; `bootstrap.boot()` (and
+console boot) calls `listeners.register(mut app)` explicitly. Jobs are
+structs with dependencies set at dispatch
+(`jobs.SendWelcomeEmail{email: ..., cache: ctx.cache()}`) and
+`handle(mut app laravel.Application)`; push with `ctx.queue().push(...)`.
 
-**Validation**: `validator.validate(data, rules)` with pipe rules
-(`required|max:255|email|...`); returns the input map or an error.
+**Validation**: pipe rules via `ctx.validator().validate(data, rules)`
+(`required|max:255|email|...`); domain invariants via `Validatable`
+(`fn (t Task) validate() !`) implemented on the model — compile-time
+checked, no rule strings.
 
 **Testing** (`tests/feature/`): boot with `bootstrap.boot()`, run migrations
 for non-provider tables, dispatch with

@@ -86,9 +86,18 @@ pub fn show(mut ctx laravel.Context) veb.Result {
 }
 ```
 
+Handlers read services through typed accessors — never `app.make`:
+`ctx.orm()`, `ctx.cache()`, `ctx.validator()`, `ctx.queue()`,
+`ctx.events()`, `ctx.auth()`, `ctx.config()`; app services via
+`services.from(ctx)`. See `docs/lifecycle.md` and `docs/services.md`.
+
 Prefer explicit routes (each line can carry its own name) over
 `r.resource(...)`. Name routes with `*_named` and build URLs with
 `r.url_for('tasks.show', {'id': '7'})` — never concatenate paths.
+
+Domain invariants belong on the model via `Validatable`
+(`fn (t Task) validate() !` — compile-time checked); pipe rules stay for
+ad-hoc request shapes.
 
 ## Style
 

@@ -36,10 +36,10 @@ fn test_router_fuzz_params() {
 	app := laravel.new_application()
 	mut r := app.mut_router()
 	r.get('/u/:id', fn (mut ctx laravel.Context) veb.Result {
-		return ctx.text('id=' + ctx.param('id'))
+		return ctx.text('id=' + (ctx.param('id') or { '' }))
 	})
 	r.get('/f/:path...', fn (mut ctx laravel.Context) veb.Result {
-		return ctx.text('tail=' + ctx.param('path'))
+		return ctx.text('tail=' + (ctx.param('path') or { '' }))
 	})
 	r.post('/u/:id', fn (mut ctx laravel.Context) veb.Result {
 		return ctx.text('posted')

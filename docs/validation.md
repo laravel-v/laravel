@@ -5,8 +5,8 @@ Validate `map[string]string` input against pipe-separated rules. Invalid input r
 ## Basic Usage
 
 ```v
-validator := laravel.new_validator()
-// or: validator := ctx.app.make[laravel.Validator]()
+validator := ctx.validator()
+// or, outside a request: validator := laravel.new_validator()
 
 data := validator.validate({
     'title': ctx.req.data

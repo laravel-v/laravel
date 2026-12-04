@@ -44,16 +44,29 @@ For agents, `v run . mcp` serves these tools over stdio:
 
 ## Adding Commands
 
-Extend the `match args[0]` block in `main.v`, following the existing pattern:
+Implement `laravel.ConsoleCommand` in `commands/` and list it in `all()`
+— commands are registered explicitly, never discovered:
 
 ```v
-'cache:clear' {
-    mut app := bootstrap.boot()
+pub struct CacheClearCommand {}
+
+pub fn (c CacheClearCommand) name() string {
+    return 'cache:clear'
+}
+
+pub fn (c CacheClearCommand) description() string {
+    return 'Flush the cache.'
+}
+
+pub fn (c CacheClearCommand) handle(mut app laravel.Application, args []string) {
+    _ = args
     mut cache := app.make[laravel.Cache]()
     cache.flush()
     println('cache cleared')
-    return
 }
 ```
+
+`handle` receives the application explicitly (a composition root like
+providers and `boot()`), so container use here is declaration, not magic.
 
 Next: [Testing](testing.md) · [Deployment](deployment.md)

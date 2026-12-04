@@ -16,12 +16,12 @@ import app.models
 // `fn (mut laravel.Context) veb.Result` fails the build at the route line.
 
 pub fn tasks_index(mut ctx laravel.Context) veb.Result {
-	tasks := ctx.app.make[laravel.ORM]().all[models.Task]()
+	tasks := ctx.orm().all[models.Task]()
 	return ctx.json(tasks)
 }
 
 pub fn tasks_store(mut ctx laravel.Context) veb.Result {
-	validator := ctx.app.make[laravel.Validator]()
+	validator := ctx.validator()
 	data := validator.validate({
 		'title': ctx.req.data
 	}, {
@@ -32,7 +32,12 @@ pub fn tasks_store(mut ctx laravel.Context) veb.Result {
 	task := models.Task{
 		title: data['title'] or { '' }
 	}
-	mut orm := ctx.app.make[laravel.ORM]()
+	// Domain invariants are checked by the model itself (compile-time
+	// `Validatable` interface), independent of the request rule strings.
+	task.validate() or {
+		return ctx.text(err.msg())
+	}
+	mut orm := ctx.orm()
 	orm.save[models.Task](task) or {
 		return ctx.server_error(err.msg())
 	}
@@ -40,20 +45,20 @@ pub fn tasks_store(mut ctx laravel.Context) veb.Result {
 }
 
 pub fn tasks_show(mut ctx laravel.Context) veb.Result {
-	id := ctx.param('id').int()
-	task := ctx.app.make[laravel.ORM]().find[models.Task](id) or {
+	id := (ctx.param('id') or { return ctx.not_found() }).int()
+	task := ctx.orm().find[models.Task](id) or {
 		return ctx.not_found()
 	}
 	return ctx.json(task)
 }
 
 pub fn tasks_update(mut ctx laravel.Context) veb.Result {
-	id := ctx.param('id').int()
-	orm := ctx.app.make[laravel.ORM]()
+	id := (ctx.param('id') or { return ctx.not_found() }).int()
+	orm := ctx.orm()
 	orm.find[models.Task](id) or {
 		return ctx.not_found()
 	}
-	validator := ctx.app.make[laravel.Validator]()
+	validator := ctx.validator()
 	data := validator.validate({
 		'title': ctx.req.data
 	}, {
@@ -72,8 +77,8 @@ pub fn tasks_update(mut ctx laravel.Context) veb.Result {
 }
 
 pub fn tasks_destroy(mut ctx laravel.Context) veb.Result {
-	id := ctx.param('id').int()
-	orm := ctx.app.make[laravel.ORM]()
+	id := (ctx.param('id') or { return ctx.not_found() }).int()
+	orm := ctx.orm()
 	orm.find[models.Task](id) or {
 		return ctx.not_found()
 	}
