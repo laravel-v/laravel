@@ -25,7 +25,6 @@ Re-run after touching the router, container, validation, or ORM and paste the ne
 v run .                                  # Laravel V on :8080
 PORT=8000 go run ./benchmarks/go-server  # Laravel Go bench server on :8000
 v run benchmarks/bench.v                 # HTTP: GET / 20k reqs, concurrency 200, both servers
-go run ./benchmarks/bench.go             # same load, Go load generator
 v run benchmarks/suite.v                 # in-process: no servers needed
 ```
 

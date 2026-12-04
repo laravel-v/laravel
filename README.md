@@ -5,7 +5,9 @@
 A Laravel-inspired web framework for the V programming language — familiar structure, explicit container, no globals.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/install.sh | bash -s -- my-app
+# Requires V (https://vlang.io) — one cross-platform installer for all OSes
+curl -fsSL https://raw.githubusercontent.com/laravelv/laravel/main/installer.vsh -o installer.vsh
+v run installer.vsh my-app
 cd my-app && v run .
 ```
 
